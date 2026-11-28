@@ -33,6 +33,9 @@ testdata/ajimee/
 # 追跡する（2026-10-30。dataset/iroha-typo-normalizer/LICENSES.md の「派生データの公開可否」の例外）
 testdata/iroha-bench-v1/*
 !testdata/iroha-bench-v1/release/
+# v1 の読みを直した版（2026-11-28）。同じく release/ だけを追跡する
+testdata/iroha-bench-v1.1/*
+!testdata/iroha-bench-v1.1/release/
 # 実験ディレクトリ。2026-09-22 にリポジトリから外した（追跡していた23件も削除）。
 # 学習データ・チェックポイントが大きいうえ、jev/ajimee-candidates*.jsonl（AJIMEE-Bench、
 # CC-BY-SA 3.0）や typo-normalizer/results/ の実文など他者のデータを含むため。
