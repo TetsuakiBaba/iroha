@@ -2,6 +2,7 @@
 #include <string>
 #include <unordered_map>
 #include <unordered_set>
+#include <vector>
 
 namespace iroha {
 
@@ -54,11 +55,20 @@ public:
 private:
     void Resolve();
     void ForceResolveHead();
+    // text_ の末尾に足し、足した文字の印を付ける
+    void AppendText(const std::u32string& string, bool literal = false);
+    // 未解決のローマ字が無いところへ character を打ったとき、text_ の末尾にある英字のまま出した文字と
+    // つなげるとローマ字（の途中）になるなら、その文字を未解決のローマ字に戻す（issue #4）
+    void RejoinLiteralTail(char32_t character);
 
     std::u32string text_;
     std::u32string pending_;
     std::u32string raw_;
     bool rawIsReliable_ = true;
+    // text_ の 1 文字ごとに、どのローマ字にもならず英字のまま出した文字か（text_ と同じ長さ）。
+    // 「tes」+「t」の「s」のように、あとの打鍵（Backspace のあとの母音）とつなげ直す対象を見分ける
+    // （issue #4、2026-12-01。macOS版 320a6de と同じ）
+    std::vector<bool> literalMarks_;
 
     // 変換テーブル（句読点スタイルを反映したもの）
     std::unordered_map<std::u32string, std::u32string> table_;

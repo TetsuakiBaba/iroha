@@ -143,12 +143,14 @@ void RomajiComposer::Input(char32_t character) {
     raw_.push_back(character);
     // 大文字を区別するキー（「zL」→「⇒」）は小文字にする前に引く
     if (auto it = CaseSensitiveTable().find(pending_ + character); it != CaseSensitiveTable().end()) {
-        text_ += it->second;
+        AppendText(it->second);
         pending_.clear();
         return;
     }
     // 英字は小文字に正規化して扱う
-    pending_.push_back(ToLowerAscii(character));
+    const char32_t c = ToLowerAscii(character);
+    if (pending_.empty()) RejoinLiteralTail(c);
+    pending_.push_back(c);
     Resolve();
 }
 
@@ -170,6 +172,7 @@ void RomajiComposer::DeleteBackward() {
         if (!raw_.empty()) raw_.pop_back();
     } else if (!text_.empty()) {
         text_.pop_back();
+        if (!literalMarks_.empty()) literalMarks_.pop_back();
         // かな1文字は複数打鍵に対応するためrawとの対応が崩れる
         rawIsReliable_ = false;
     }
@@ -179,22 +182,25 @@ void RomajiComposer::Flush() {
     while (!pending_.empty()) {
         auto it = table_.find(pending_);
         if (it != table_.end()) {
-            text_ += it->second;
+            AppendText(it->second);
             pending_.clear();
         } else {
             // 先頭から可能な限り変換し、残りは文字として確定
             const std::u32string before = pending_;
             ForceResolveHead();
             if (pending_ == before) {
-                text_.push_back(pending_.front());
+                AppendText(std::u32string(1, pending_.front()));
                 pending_.erase(0, 1);
             }
         }
     }
+    // 確定したあとは、英字のまま出した文字もあとの打鍵とつなげ直さない
+    literalMarks_.assign(text_.size(), false);
 }
 
 void RomajiComposer::Clear() {
     text_.clear();
+    literalMarks_.clear();
     pending_.clear();
     raw_.clear();
     rawIsReliable_ = true;
@@ -203,12 +209,14 @@ void RomajiComposer::Clear() {
 void RomajiComposer::PrependText(const std::u32string& kana) {
     if (kana.empty()) return;
     text_ = kana + text_;
+    literalMarks_.insert(literalMarks_.begin(), text_.size() - literalMarks_.size(), false);
     raw_.clear();
     rawIsReliable_ = false;
 }
 
 void RomajiComposer::ReplaceText(const std::u32string& kana) {
     text_ = kana;
+    literalMarks_.assign(text_.size(), false);
     raw_.clear();
     rawIsReliable_ = false;
 }
@@ -218,7 +226,7 @@ void RomajiComposer::Resolve() {
         const bool canExtend = Prefixes().count(pending_) > 0;
         auto it = table_.find(pending_);
         if (it != table_.end() && !canExtend) {
-            text_ += it->second;
+            AppendText(it->second);
             pending_.clear();
             continue;
         }
@@ -234,7 +242,7 @@ void RomajiComposer::ForceResolveHead() {
     for (size_t len = pending_.size() - 1; len >= 1; --len) {
         auto it = table_.find(pending_.substr(0, len));
         if (it != table_.end()) {
-            text_ += it->second;
+            AppendText(it->second);
             pending_.erase(0, len);
             return;
         }
@@ -244,20 +252,44 @@ void RomajiComposer::ForceResolveHead() {
         const char32_t c0 = pending_[0];
         const char32_t c1 = pending_[1];
         if ((c0 == c1 && IsSokuonConsonant(c0)) || (c0 == U't' && c1 == U'c')) {
-            text_ += U"っ";
+            AppendText(U"っ");
             pending_.erase(0, 1);
             return;
         }
     }
     // 「n」+子音（および単独の n の確定）→「ん」
     if (!pending_.empty() && pending_.front() == U'n') {
-        text_ += U"ん";
+        AppendText(U"ん");
         pending_.erase(0, 1);
         return;
     }
-    // 変換不能な文字はそのまま出力
-    text_.push_back(pending_.front());
+    // 変換不能な文字はそのまま出力（あとの打鍵とつなげ直せるように印を付ける）
+    AppendText(std::u32string(1, pending_.front()), /*literal=*/true);
     pending_.erase(0, 1);
+}
+
+void RomajiComposer::AppendText(const std::u32string& string, bool literal) {
+    text_ += string;
+    literalMarks_.insert(literalMarks_.end(), string.size(), literal);
+    // 長さがずれていたら印を作り直す（つなげ直さない側に倒す）
+    if (literalMarks_.size() != text_.size()) literalMarks_.assign(text_.size(), false);
+}
+
+void RomajiComposer::RejoinLiteralTail(char32_t character) {
+    if (literalMarks_.size() != text_.size() || literalMarks_.empty() || !literalMarks_.back()) return;
+    size_t tailLength = 0;
+    while (tailLength < literalMarks_.size() && literalMarks_[literalMarks_.size() - 1 - tailLength]) ++tailLength;
+    // つなげるのは最も長いもの（「zq」の「q」を消して「h」→「zh」）
+    for (size_t length = tailLength; length >= 1; --length) {
+        const std::u32string tail = text_.substr(text_.size() - length);
+        const std::u32string candidate = tail + character;
+        if (table_.count(candidate) > 0 || Prefixes().count(candidate) > 0) {
+            text_.erase(text_.size() - length);
+            literalMarks_.resize(literalMarks_.size() - length);
+            pending_ = tail;
+            return;
+        }
+    }
 }
 
 } // namespace iroha
