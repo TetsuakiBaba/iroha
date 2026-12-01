@@ -103,6 +103,62 @@ void TestGoogleJapaneseInputSpellings() {
 }
 
 // 足した綴りの頭だけを打ったときは、足す前と同じ結果になる
+// 打ち間違いで英字のまま出た子音は、Backspace のあとに打った母音とつながる（issue #4。
+// macOS版 testLiteralConsonantRejoinsAfterBackspace）
+void TestLiteralConsonantRejoinsAfterBackspace() {
+    iroha::RomajiComposer composer;
+    composer.Input(U"test");
+    EXPECT_EQ(composer.Display(), U"てst");
+    composer.DeleteBackward();
+    EXPECT_EQ(composer.Display(), U"てs");
+    composer.Input(U"uto");
+    EXPECT_EQ(composer.Display(), U"てすと");
+
+    // 母音を打ってから気づき、かなを消して打ち直したときも同じ
+    iroha::RomajiComposer late;
+    late.Input(U"testo");
+    EXPECT_EQ(late.Display(), U"てsと");
+    late.DeleteBackward();
+    late.Input(U"uto");
+    EXPECT_EQ(late.Display(), U"てすと");
+
+    // つなげた先がまだローマ字の途中なら、次の打鍵を待つ（「sh」→「し」）
+    iroha::RomajiComposer prefix;
+    prefix.Input(U"test");
+    prefix.DeleteBackward();
+    prefix.Input(U"hi");
+    EXPECT_EQ(prefix.Display(), U"てし");
+
+    // 英字のまま出した文字を Backspace で消せる
+    iroha::RomajiComposer erase;
+    erase.Input(U"test");
+    erase.DeleteBackward();
+    erase.DeleteBackward();
+    EXPECT_EQ(erase.Display(), U"て");
+}
+
+// つなげてもローマ字にならないとき・Backspace を挟まないときは、これまでどおり英字のまま
+// （macOS版 testLiteralConsonantStaysWhenItCannotJoin）
+void TestLiteralConsonantStaysWhenItCannotJoin() {
+    EXPECT_EQ(Compose(U"kgba"), U"kgば");
+    iroha::RomajiComposer composer;
+    composer.Input(U"test");
+    composer.DeleteBackward();
+    composer.Input(U"1");
+    EXPECT_EQ(composer.Display(), U"てs1");
+    // 確定（Flush）したあとはつなげ直さない
+    iroha::RomajiComposer flushed;
+    flushed.Input(U"tes");
+    flushed.Flush();
+    flushed.Input(U"u");
+    EXPECT_EQ(flushed.Display(), U"てsう");
+    // 先頭に戻したかな（PrependText）・置き換えた読み（ReplaceText）の英字はつなげない
+    iroha::RomajiComposer prepended;
+    prepended.PrependText(U"abs");
+    prepended.Input(U"u");
+    EXPECT_EQ(prepended.Display(), U"absう");
+}
+
 void TestPartialNewSpellingsKeepPreviousResult() {
     EXPECT_EQ(Compose(U"t'a"), U"t'あ");
     EXPECT_EQ(Compose(U"d'a"), U"d'あ");
@@ -451,6 +507,8 @@ int main() {
     TestYouon();
     TestGoogleJapaneseInputSpellings();
     TestPartialNewSpellingsKeepPreviousResult();
+    TestLiteralConsonantRejoinsAfterBackspace();
+    TestLiteralConsonantStaysWhenItCannotJoin();
     TestSokuon();
     TestHatsuon();
     TestSmallVowels();
