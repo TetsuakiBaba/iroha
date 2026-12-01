@@ -14,6 +14,9 @@ public struct RomajiComposer: Sendable, Equatable {
     public private(set) var raw: String = ""
     /// rawが表示内容と対応しているか（かな部分を削除するとずれるためfalseになる）
     public private(set) var rawIsReliable: Bool = true
+    /// `text` の 1 文字ごとに、どのローマ字にもならず英字のまま出した文字か（`text` と同じ長さ）。
+    /// 「tes」+「t」の「s」のように、あとの打鍵（Backspace のあとの母音）とつなげ直す対象を見分ける（issue #4、2026-12-01）
+    private var literalMarks: [Bool] = []
 
     /// 変換テーブル（句読点スタイルを反映したもの）
     private let table: [String: String]
@@ -37,12 +40,13 @@ public struct RomajiComposer: Sendable, Equatable {
         raw.append(character)
         // 大文字を区別するキー（「zL」→「⇒」）は小文字にする前に引く
         if let exact = Self.caseSensitiveTable[pending + String(character)] {
-            text += exact
+            appendText(exact)
             pending = ""
             return
         }
         // 英字は小文字に正規化して扱う
         let c = Character(character.lowercased())
+        if pending.isEmpty { rejoinLiteralTail(with: c) }
         pending.append(c)
         resolve()
     }
@@ -59,32 +63,36 @@ public struct RomajiComposer: Sendable, Equatable {
             if !raw.isEmpty { raw.removeLast() }
         } else if !text.isEmpty {
             text.removeLast()
+            if !literalMarks.isEmpty { literalMarks.removeLast() }
             // かな1文字は複数打鍵に対応するためrawとの対応が崩れる
             rawIsReliable = false
         }
     }
 
-    /// 未解決の末尾を確定する（"n" → "ん"、それ以外はそのまま残す）
+    /// 未解決の末尾を確定する（"n" → "ん"、それ以外はそのまま残す）。
+    /// 確定したあとは、英字のまま出した文字もあとの打鍵とつなげ直さない
     public mutating func flush() {
         while !pending.isEmpty {
             if let value = self.table[pending] {
-                text += value
+                appendText(value)
                 pending = ""
             } else {
                 // 先頭から可能な限り変換し、残りは文字として確定
                 let before = pending
                 forceResolveHead()
                 if pending == before {
-                    text.append(pending.removeFirst())
+                    appendText(String(pending.removeFirst()))
                 }
             }
         }
+        literalMarks = Array(repeating: false, count: text.count)
     }
 
     /// 確定済みかなの先頭に文字列を挿入する（固定表示を解除して読みに戻すときに使う）
     public mutating func prependText(_ kana: String) {
         guard !kana.isEmpty else { return }
         text = kana + text
+        literalMarks = Array(repeating: false, count: text.count - literalMarks.count) + literalMarks
         // 挿入したかなは打鍵列と対応しないためrawは使えなくなる
         raw = ""
         rawIsReliable = false
@@ -94,12 +102,14 @@ public struct RomajiComposer: Sendable, Equatable {
     /// 置き換えた読みは打鍵列と対応しなくなるので `raw`（F9/F10の英数変換）は捨てる
     public mutating func replaceText(_ kana: String) {
         text = kana
+        literalMarks = Array(repeating: false, count: text.count)
         raw = ""
         rawIsReliable = false
     }
 
     public mutating func clear() {
         text = ""
+        literalMarks = []
         pending = ""
         raw = ""
         rawIsReliable = true
@@ -111,7 +121,7 @@ public struct RomajiComposer: Sendable, Equatable {
         while !pending.isEmpty {
             let canExtend = Self.prefixes.contains(pending)
             if let exact = self.table[pending], !canExtend {
-                text += exact
+                appendText(exact)
                 pending = ""
                 continue
             }
@@ -128,7 +138,7 @@ public struct RomajiComposer: Sendable, Equatable {
         for length in stride(from: pending.count - 1, through: 1, by: -1) {
             let prefix = String(pending.prefix(length))
             if let value = self.table[prefix] {
-                text += value
+                appendText(value)
                 pending.removeFirst(length)
                 return
             }
@@ -138,19 +148,53 @@ public struct RomajiComposer: Sendable, Equatable {
             let c0 = pending[pending.startIndex]
             let c1 = pending[pending.index(after: pending.startIndex)]
             if (c0 == c1 && Self.sokuonConsonants.contains(c0)) || (c0 == "t" && c1 == "c") {
-                text += "っ"
+                appendText("っ")
                 pending.removeFirst()
                 return
             }
         }
         // 「n」+子音（および単独の n の確定）→「ん」
         if pending.first == "n" {
-            text += "ん"
+            appendText("ん")
             pending.removeFirst()
             return
         }
-        // 変換不能な文字はそのまま出力
-        text.append(pending.removeFirst())
+        // 変換不能な文字はそのまま出力（あとの打鍵とつなげ直せるように印を付ける）
+        appendText(String(pending.removeFirst()), literal: true)
+    }
+
+    /// `text` の末尾に足し、足した文字の印を付ける
+    private mutating func appendText(_ string: String, literal: Bool = false) {
+        let before = text.count
+        text += string
+        let added = text.count - before
+        if added > 0 {
+            literalMarks += Array(repeating: literal, count: added)
+        }
+        // 結合文字が前の文字と 1 文字になったときなど、長さがずれたら印を作り直す（つなげ直さない側に倒す）
+        if literalMarks.count != text.count {
+            literalMarks = Array(repeating: false, count: text.count)
+        }
+    }
+
+    /// 未解決のローマ字が無いところへ `character` を打ったとき、`text` の末尾にある英字のまま出した文字と
+    /// つなげるとローマ字（の途中）になるなら、その文字を未解決のローマ字に戻す。
+    /// 「tes」+「t」で「s」が英字のまま出たあと、Backspace で「t」を消して「u」を打つと「す」になる。
+    /// 「てsと」から「と」を消して「u」を打ったときも同じ（issue #4）
+    private mutating func rejoinLiteralTail(with character: Character) {
+        guard literalMarks.count == text.count, literalMarks.last == true else { return }
+        let tailLength = literalMarks.reversed().prefix(while: { $0 }).count
+        let tail = String(text.suffix(tailLength))
+        // つなげるのは最も長いもの（「zq」の「q」を消して「h」→「zh」）
+        for length in stride(from: tail.count, through: 1, by: -1) {
+            let candidate = String(tail.suffix(length)) + String(character)
+            if self.table[candidate] != nil || Self.prefixes.contains(candidate) {
+                text.removeLast(length)
+                literalMarks.removeLast(length)
+                pending = String(tail.suffix(length))
+                return
+            }
+        }
     }
 
     private static let sokuonConsonants = Set("bcdfghjklmpqrstvwxyz")

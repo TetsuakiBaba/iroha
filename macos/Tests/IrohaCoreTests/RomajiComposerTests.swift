@@ -10,6 +10,60 @@ final class RomajiComposerTests: XCTestCase {
         return composer.display
     }
 
+    /// 打ち間違いで英字のまま出た子音は、Backspace のあとに打った母音とつながる（issue #4）
+    func testLiteralConsonantRejoinsAfterBackspace() {
+        var composer = RomajiComposer()
+        composer.input("test")
+        XCTAssertEqual(composer.display, "てst")
+        composer.deleteBackward()
+        XCTAssertEqual(composer.display, "てs")
+        composer.input("uto")
+        XCTAssertEqual(composer.display, "てすと")
+
+        // 母音を打ってから気づき、かなを消して打ち直したときも同じ
+        var late = RomajiComposer()
+        late.input("testo")
+        XCTAssertEqual(late.display, "てsと")
+        late.deleteBackward()
+        late.input("uto")
+        XCTAssertEqual(late.display, "てすと")
+
+        // つなげた先がまだローマ字の途中なら、次の打鍵を待つ（「sh」→「し」）
+        var prefix = RomajiComposer()
+        prefix.input("test")
+        prefix.deleteBackward()
+        prefix.input("hi")
+        XCTAssertEqual(prefix.display, "てし")
+
+        // 英字のまま出した文字を Backspace で消せる
+        var erase = RomajiComposer()
+        erase.input("test")
+        erase.deleteBackward()
+        erase.deleteBackward()
+        XCTAssertEqual(erase.display, "て")
+    }
+
+    /// つなげてもローマ字にならないとき・Backspace を挟まないときは、これまでどおり英字のまま
+    func testLiteralConsonantStaysWhenItCannotJoin() {
+        XCTAssertEqual(compose("kgba"), "kgば")
+        var composer = RomajiComposer()
+        composer.input("test")
+        composer.deleteBackward()
+        composer.input("1")
+        XCTAssertEqual(composer.display, "てs1")
+        // 確定（flush）したあとはつなげ直さない
+        var flushed = RomajiComposer()
+        flushed.input("tes")
+        flushed.flush()
+        flushed.input("u")
+        XCTAssertEqual(flushed.display, "てsう")
+        // 先頭に戻したかな（prependText）・置き換えた読み（replaceText）の英字はつなげない
+        var prepended = RomajiComposer()
+        prepended.prependText("abs")
+        prepended.input("u")
+        XCTAssertEqual(prepended.display, "absう")
+    }
+
     func testBasicGojuon() {
         XCTAssertEqual(compose("aiueo"), "あいうえお")
         XCTAssertEqual(compose("kakikukeko"), "かきくけこ")
