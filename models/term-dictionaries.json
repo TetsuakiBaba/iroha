@@ -5,7 +5,7 @@
       "id": "jmdict-medicine",
       "name": "医学",
       "group": "分野別の用語（JMdict）",
-      "summary": "JMdict の分野の印から作成（JMdict 2026-11-19 版）",
+      "summary": "JMdict の分野の印から作成（JMdict 2026-12-02 版）",
       "samples": [
         {
           "word": "虹彩毛様体炎",
@@ -40,12 +40,12 @@
           "reading": "ぞんで"
         }
       ],
-      "entries": 4481,
+      "entries": 4501,
       "kind": "noun",
       "file": {
-        "url": "https://github.com/TetsuakiBaba/iroha/releases/download/term-dictionaries-v1/jmdict-medicine-20261119-0be80d92.tsv",
-        "bytes": 166142,
-        "sha256": "fcb17da7869b0cf6d5fe11f8d5bdcc00aa269634654a9da43f89eb09addba1a4"
+        "url": "https://github.com/TetsuakiBaba/iroha/releases/download/term-dictionaries-v1/jmdict-medicine-20261202-62008ca0.tsv",
+        "bytes": 166848,
+        "sha256": "fa0deec408ee7b693bb9e12b585d04aad926ea83eaad269270112bf4d46c3258"
       },
       "license": "CC BY-SA 4.0",
       "sources": [
@@ -57,14 +57,14 @@
           "licenseURL": "https://www.edrdg.org/edrdg/licence.html"
         }
       ],
-      "version": "20261119",
-      "contentSha256": "0be80d921a8072e5a6a36bc56861289ab213d5157562228f7a1279faa7a01f26"
+      "version": "20261202",
+      "contentSha256": "62008ca0522b90269a763e68677956b918e641f6362ec21e33f53e5bcceef607"
     },
     {
       "id": "jmdict-computing",
       "name": "情報・コンピュータ",
       "group": "分野別の用語（JMdict）",
-      "summary": "JMdict の分野の印から作成（JMdict 2026-11-19 版）",
+      "summary": "JMdict の分野の印から作成（JMdict 2026-12-02 版）",
       "samples": [
         {
           "word": "代替トラック",
@@ -99,12 +99,12 @@
           "reading": "たげんごさぽーと"
         }
       ],
-      "entries": 14281,
+      "entries": 14297,
       "kind": "noun",
       "file": {
-        "url": "https://github.com/TetsuakiBaba/iroha/releases/download/term-dictionaries-v1/jmdict-computing-20261119-1556e0d5.tsv",
-        "bytes": 704570,
-        "sha256": "fd47eeabd395a57e0cb7953722d5834df9591d2538881b8b69ab3e7ad78a594d"
+        "url": "https://github.com/TetsuakiBaba/iroha/releases/download/term-dictionaries-v1/jmdict-computing-20261202-81c1404f.tsv",
+        "bytes": 705003,
+        "sha256": "4b9c0571f0893fe7fc571da1f4973e2c488afef4084c1e15c24b5b436467801a"
       },
       "license": "CC BY-SA 4.0",
       "sources": [
@@ -116,14 +116,14 @@
           "licenseURL": "https://www.edrdg.org/edrdg/licence.html"
         }
       ],
-      "version": "20261119",
-      "contentSha256": "1556e0d5fbaa556fc1d030f8f18baa0933bd64b00a772f12e731f073c6320ee1"
+      "version": "20261202",
+      "contentSha256": "81c1404f2ca575afd62e393e91a64da1e0f2305bf5723c3f6f77b40aed8ebd1e"
     },
     {
       "id": "jmdict-law",
       "name": "法律・政治",
       "group": "分野別の用語（JMdict）",
-      "summary": "JMdict の分野の印から作成（JMdict 2026-11-19 版）",
+      "summary": "JMdict の分野の印から作成（JMdict 2026-12-02 版）",
       "samples": [
         {
           "word": "不同意性交罪",
@@ -158,12 +158,12 @@
           "reading": "とくていしょうがいしゃ"
         }
       ],
-      "entries": 1045,
+      "entries": 1049,
       "kind": "noun",
       "file": {
-        "url": "https://github.com/TetsuakiBaba/iroha/releases/download/term-dictionaries-v1/jmdict-law-20261119-8143c213.tsv",
-        "bytes": 44463,
-        "sha256": "4b7faf2f6b8eef25b0b73bb03d04026c6484044c929475d3669cb0f1d2b8d593"
+        "url": "https://github.com/TetsuakiBaba/iroha/releases/download/term-dictionaries-v1/jmdict-law-20261202-7ac3e8a3.tsv",
+        "bytes": 44546,
+        "sha256": "d388b230f4b29fcfb821e2b08ea07c32dd5c46c0b4ac2c5f73b8f1ade4dba78d"
       },
       "license": "CC BY-SA 4.0",
       "sources": [
@@ -175,14 +175,14 @@
           "licenseURL": "https://www.edrdg.org/edrdg/licence.html"
         }
       ],
-      "version": "20261119",
-      "contentSha256": "8143c213807f5da76d64039438e0a305d6988d2d78b4c715e6b96fc7ef6ddb74"
+      "version": "20261202",
+      "contentSha256": "7ac3e8a37e19b6c2a67057b7c2a684ef321039344457c6a66435402d210fab02"
     },
     {
       "id": "jmdict-economics",
       "name": "経済・金融",
       "group": "分野別の用語（JMdict）",
-      "summary": "JMdict の分野の印から作成（JMdict 2026-11-19 版）",
+      "summary": "JMdict の分野の印から作成（JMdict 2026-12-02 版）",
       "samples": [
         {
           "word": "売り繋ぎ",
@@ -217,12 +217,12 @@
           "reading": "ていこうせん"
         }
       ],
-      "entries": 933,
+      "entries": 941,
       "kind": "noun",
       "file": {
-        "url": "https://github.com/TetsuakiBaba/iroha/releases/download/term-dictionaries-v1/jmdict-economics-20261119-bf8b16e1.tsv",
-        "bytes": 36070,
-        "sha256": "630eaab23b6a29d5e9148d23d2ac8ce4b0854d45c83d2563e0da37eca88751ae"
+        "url": "https://github.com/TetsuakiBaba/iroha/releases/download/term-dictionaries-v1/jmdict-economics-20261202-2d06c4a1.tsv",
+        "bytes": 36287,
+        "sha256": "25b9326e6098d14e8610cb342032f414ce34c99f53e7690177c44a7288759bb7"
       },
       "license": "CC BY-SA 4.0",
       "sources": [
@@ -234,14 +234,14 @@
           "licenseURL": "https://www.edrdg.org/edrdg/licence.html"
         }
       ],
-      "version": "20261119",
-      "contentSha256": "bf8b16e16ccfca2ad0467eb538a20290f3222e3a4ff0c20024e102bfa8c7fc5b"
+      "version": "20261202",
+      "contentSha256": "2d06c4a118d14155e5a863a2bef8d2b66e68aa7fac447afc94807945e392a3ff"
     },
     {
       "id": "jmdict-mathematics",
       "name": "数学・統計",
       "group": "分野別の用語（JMdict）",
-      "summary": "JMdict の分野の印から作成（JMdict 2026-11-19 版）",
+      "summary": "JMdict の分野の印から作成（JMdict 2026-12-02 版）",
       "samples": [
         {
           "word": "二項分布",
@@ -276,12 +276,12 @@
           "reading": "ぜんすうちょうさ"
         }
       ],
-      "entries": 1618,
+      "entries": 1626,
       "kind": "noun",
       "file": {
-        "url": "https://github.com/TetsuakiBaba/iroha/releases/download/term-dictionaries-v1/jmdict-mathematics-20261119-7750be8e.tsv",
-        "bytes": 52475,
-        "sha256": "7fb194a7f733b00247f0eccbdc1150f1cda224cd218623a8040cc9a4964be2d8"
+        "url": "https://github.com/TetsuakiBaba/iroha/releases/download/term-dictionaries-v1/jmdict-mathematics-20261202-e10053ba.tsv",
+        "bytes": 52731,
+        "sha256": "5f8efec4fe662e666d48e1d52f16e5a1785193fe9d557303a766d890154014c5"
       },
       "license": "CC BY-SA 4.0",
       "sources": [
@@ -293,33 +293,14 @@
           "licenseURL": "https://www.edrdg.org/edrdg/licence.html"
         }
       ],
-      "version": "20261119",
-      "contentSha256": "7750be8e0c6a64300e01813c7b19892d8316c3ca2c5f573ea3e4d1b3facad64c"
+      "version": "20261202",
+      "contentSha256": "e10053bad0a6f0f7b2a6651e863aca6f70ce4ae15aab8f32a33685436207ace4"
     },
     {
       "id": "jmdict-physics",
       "name": "物理・天文",
       "group": "分野別の用語（JMdict）",
-      "summary": "JMdict の分野の印から作成（JMdict 2026-11-07 版）",
-      "entries": 1797,
-      "kind": "noun",
-      "file": {
-        "url": "https://github.com/TetsuakiBaba/iroha/releases/download/term-dictionaries-v1/jmdict-physics-20261108.tsv",
-        "bytes": 62199,
-        "sha256": "bff6fc53aca5b6a45193aaa5ebd994077d6a7b527232d8683dfeb8b8ecf1f88b"
-      },
-      "license": "CC BY-SA 4.0",
-      "sources": [
-        {
-          "name": "JMdict",
-          "holder": "James William Breen and the Electronic Dictionary Research and Development Group",
-          "license": "CC BY-SA 4.0",
-          "url": "https://www.edrdg.org/wiki/JMdict-EDICT_Dictionary_Project.html",
-          "licenseURL": "https://www.edrdg.org/edrdg/licence.html"
-        }
-      ],
-      "version": "20261108",
-      "contentSha256": "233b12e5c044bff2bb5b57002eed056304c63bfdf21e972795448a983ec061d4",
+      "summary": "JMdict の分野の印から作成（JMdict 2026-12-02 版）",
       "samples": [
         {
           "word": "閉殻",
@@ -353,13 +334,32 @@
           "word": "ベテルギウス",
           "reading": "べてるぎうす"
         }
-      ]
+      ],
+      "entries": 1800,
+      "kind": "noun",
+      "file": {
+        "url": "https://github.com/TetsuakiBaba/iroha/releases/download/term-dictionaries-v1/jmdict-physics-20261202-bd481ce8.tsv",
+        "bytes": 62292,
+        "sha256": "39d4a56739a43ba77703718f062521507dc8bf35aac6338572761f06fcc7f8c2"
+      },
+      "license": "CC BY-SA 4.0",
+      "sources": [
+        {
+          "name": "JMdict",
+          "holder": "James William Breen and the Electronic Dictionary Research and Development Group",
+          "license": "CC BY-SA 4.0",
+          "url": "https://www.edrdg.org/wiki/JMdict-EDICT_Dictionary_Project.html",
+          "licenseURL": "https://www.edrdg.org/edrdg/licence.html"
+        }
+      ],
+      "version": "20261202",
+      "contentSha256": "bd481ce85f5eef13bfaebe5684b3380d5df406bdea73eb8b2e359afda11c059e"
     },
     {
       "id": "jmdict-chemistry",
       "name": "化学",
       "group": "分野別の用語（JMdict）",
-      "summary": "JMdict の分野の印から作成（JMdict 2026-11-19 版）",
+      "summary": "JMdict の分野の印から作成（JMdict 2026-12-02 版）",
       "samples": [
         {
           "word": "閉殻",
@@ -394,12 +394,12 @@
           "reading": "あまるがむ"
         }
       ],
-      "entries": 1438,
+      "entries": 1442,
       "kind": "noun",
       "file": {
-        "url": "https://github.com/TetsuakiBaba/iroha/releases/download/term-dictionaries-v1/jmdict-chemistry-20261119-92ed4f42.tsv",
-        "bytes": 52379,
-        "sha256": "a156e77be441d31743122b639ea08f87753cee55157bceb15aa2c3dd19b50b6f"
+        "url": "https://github.com/TetsuakiBaba/iroha/releases/download/term-dictionaries-v1/jmdict-chemistry-20261202-d8d94ab3.tsv",
+        "bytes": 52528,
+        "sha256": "580f9edbf2483e67e19ee447e31d12ab24fa664e4dafcccf0882d9de13a8814a"
       },
       "license": "CC BY-SA 4.0",
       "sources": [
@@ -411,33 +411,14 @@
           "licenseURL": "https://www.edrdg.org/edrdg/licence.html"
         }
       ],
-      "version": "20261119",
-      "contentSha256": "92ed4f42db3b60a8fd6a32ba841c1d041602ad89621c2f476fd1c01ba1a5bc58"
+      "version": "20261202",
+      "contentSha256": "d8d94ab3701315e512325fe275415fc0c6b4ded33ea4d126bc14b82aa651a515"
     },
     {
       "id": "jmdict-engineering",
       "name": "工学",
       "group": "分野別の用語（JMdict）",
-      "summary": "JMdict の分野の印から作成（JMdict 2026-11-07 版）",
-      "entries": 880,
-      "kind": "noun",
-      "file": {
-        "url": "https://github.com/TetsuakiBaba/iroha/releases/download/term-dictionaries-v1/jmdict-engineering-20261108.tsv",
-        "bytes": 32258,
-        "sha256": "33c5ba67f3c3dfa9cebfe4702a28e572db6fff10af11edab8be52a7658406990"
-      },
-      "license": "CC BY-SA 4.0",
-      "sources": [
-        {
-          "name": "JMdict",
-          "holder": "James William Breen and the Electronic Dictionary Research and Development Group",
-          "license": "CC BY-SA 4.0",
-          "url": "https://www.edrdg.org/wiki/JMdict-EDICT_Dictionary_Project.html",
-          "licenseURL": "https://www.edrdg.org/edrdg/licence.html"
-        }
-      ],
-      "version": "20261108",
-      "contentSha256": "1134b61d6a696831e8c860f46e3315b20416fd23d2369e16e803f1e292c2bbfa",
+      "summary": "JMdict の分野の印から作成（JMdict 2026-12-02 版）",
       "samples": [
         {
           "word": "ゾンデ",
@@ -471,13 +452,32 @@
           "word": "抵抗線",
           "reading": "ていこうせん"
         }
-      ]
+      ],
+      "entries": 895,
+      "kind": "noun",
+      "file": {
+        "url": "https://github.com/TetsuakiBaba/iroha/releases/download/term-dictionaries-v1/jmdict-engineering-20261202-873b0afe.tsv",
+        "bytes": 32612,
+        "sha256": "2d2efb0ecd0b8fdae67d23eb1e69adf73e66ef8c20e30c9e67c5a954d43ac624"
+      },
+      "license": "CC BY-SA 4.0",
+      "sources": [
+        {
+          "name": "JMdict",
+          "holder": "James William Breen and the Electronic Dictionary Research and Development Group",
+          "license": "CC BY-SA 4.0",
+          "url": "https://www.edrdg.org/wiki/JMdict-EDICT_Dictionary_Project.html",
+          "licenseURL": "https://www.edrdg.org/edrdg/licence.html"
+        }
+      ],
+      "version": "20261202",
+      "contentSha256": "873b0afe74a2d8892dbfaa29fa7dc2083481a34ce814ff7775f6c32856205a49"
     },
     {
       "id": "jmdict-biology",
       "name": "生物",
       "group": "分野別の用語（JMdict）",
-      "summary": "JMdict の分野の印から作成（JMdict 2026-11-19 版）",
+      "summary": "JMdict の分野の印から作成（JMdict 2026-12-02 版）",
       "samples": [
         {
           "word": "閉殻",
@@ -512,12 +512,12 @@
           "reading": "わかむし"
         }
       ],
-      "entries": 1389,
+      "entries": 1394,
       "kind": "noun",
       "file": {
-        "url": "https://github.com/TetsuakiBaba/iroha/releases/download/term-dictionaries-v1/jmdict-biology-20261119-9172e2f4.tsv",
-        "bytes": 41675,
-        "sha256": "8d122222366753314e582209131be991f2acf8f3e9b6f8f69be4a330359d470d"
+        "url": "https://github.com/TetsuakiBaba/iroha/releases/download/term-dictionaries-v1/jmdict-biology-20261202-9b5a31c1.tsv",
+        "bytes": 41844,
+        "sha256": "fa857c12b1a11f0af0c107849e9b2b29a91691b57d3dcae2772803cb05155278"
       },
       "license": "CC BY-SA 4.0",
       "sources": [
@@ -529,8 +529,8 @@
           "licenseURL": "https://www.edrdg.org/edrdg/licence.html"
         }
       ],
-      "version": "20261119",
-      "contentSha256": "9172e2f411a045594c7c7e442b5a775f6efc33be52875cf59332c1b076a89f52"
+      "version": "20261202",
+      "contentSha256": "9b5a31c1aa2e7f0479064577126c2029fac32309629c7c943fd553658c83543e"
     },
     {
       "id": "jmdict-geoscience",
@@ -595,26 +595,7 @@
       "id": "jmdict-linguistics",
       "name": "言語学",
       "group": "分野別の用語（JMdict）",
-      "summary": "JMdict の分野の印から作成（JMdict 2026-11-07 版）",
-      "entries": 1131,
-      "kind": "noun",
-      "file": {
-        "url": "https://github.com/TetsuakiBaba/iroha/releases/download/term-dictionaries-v1/jmdict-linguistics-20261108.tsv",
-        "bytes": 34687,
-        "sha256": "a61aaedf88f45e37722bf6b0cfbc98cedc33a36d616b7e17d145f5231fe04dc1"
-      },
-      "license": "CC BY-SA 4.0",
-      "sources": [
-        {
-          "name": "JMdict",
-          "holder": "James William Breen and the Electronic Dictionary Research and Development Group",
-          "license": "CC BY-SA 4.0",
-          "url": "https://www.edrdg.org/wiki/JMdict-EDICT_Dictionary_Project.html",
-          "licenseURL": "https://www.edrdg.org/edrdg/licence.html"
-        }
-      ],
-      "version": "20261108",
-      "contentSha256": "2263d570687c060a32b214bcce177b08360797f27c33a406d3ae71c692625428",
+      "summary": "JMdict の分野の印から作成（JMdict 2026-12-02 版）",
       "samples": [
         {
           "word": "エ段",
@@ -648,13 +629,32 @@
           "word": "類義",
           "reading": "るいぎ"
         }
-      ]
+      ],
+      "entries": 1132,
+      "kind": "noun",
+      "file": {
+        "url": "https://github.com/TetsuakiBaba/iroha/releases/download/term-dictionaries-v1/jmdict-linguistics-20261202-df4f8da3.tsv",
+        "bytes": 34713,
+        "sha256": "d5223e21c26b57d74cd5f8c0855402850dabf98416110a188938e89f2d5c2af6"
+      },
+      "license": "CC BY-SA 4.0",
+      "sources": [
+        {
+          "name": "JMdict",
+          "holder": "James William Breen and the Electronic Dictionary Research and Development Group",
+          "license": "CC BY-SA 4.0",
+          "url": "https://www.edrdg.org/wiki/JMdict-EDICT_Dictionary_Project.html",
+          "licenseURL": "https://www.edrdg.org/edrdg/licence.html"
+        }
+      ],
+      "version": "20261202",
+      "contentSha256": "df4f8da3268e4f4ccc48b9f1de001f798dbd99f7036a75e5db41acf50a45c7d2"
     },
     {
       "id": "jmdict-religion",
       "name": "宗教・哲学",
       "group": "分野別の用語（JMdict）",
-      "summary": "JMdict の分野の印から作成（JMdict 2026-11-19 版）",
+      "summary": "JMdict の分野の印から作成（JMdict 2026-12-02 版）",
       "samples": [
         {
           "word": "衆徒",
@@ -689,12 +689,12 @@
           "reading": "はんにゃしんぎょう"
         }
       ],
-      "entries": 2613,
+      "entries": 2618,
       "kind": "noun",
       "file": {
-        "url": "https://github.com/TetsuakiBaba/iroha/releases/download/term-dictionaries-v1/jmdict-religion-20261119-b2e4e8f5.tsv",
-        "bytes": 67859,
-        "sha256": "ac4561a172ac552a56866964b61873eb7c5aea9977436cd64a76cb845c71556b"
+        "url": "https://github.com/TetsuakiBaba/iroha/releases/download/term-dictionaries-v1/jmdict-religion-20261202-192a6202.tsv",
+        "bytes": 67992,
+        "sha256": "ba3ff18d1da8ee645e53f661dbb687aa030f2d33605a4437a11fd9831ab822a2"
       },
       "license": "CC BY-SA 4.0",
       "sources": [
@@ -706,33 +706,14 @@
           "licenseURL": "https://www.edrdg.org/edrdg/licence.html"
         }
       ],
-      "version": "20261119",
-      "contentSha256": "b2e4e8f5092a8a57540c2fc211d454964067a1174c39f95d50a9662864647866"
+      "version": "20261202",
+      "contentSha256": "192a62020b812e6b581dc2ba675160ca0feb153aee0cdd4a409845071be5245c"
     },
     {
       "id": "jmdict-psychology",
       "name": "心理学",
       "group": "分野別の用語（JMdict）",
-      "summary": "JMdict の分野の印から作成（JMdict 2026-11-07 版）",
-      "entries": 263,
-      "kind": "noun",
-      "file": {
-        "url": "https://github.com/TetsuakiBaba/iroha/releases/download/term-dictionaries-v1/jmdict-psychology-20261108.tsv",
-        "bytes": 12664,
-        "sha256": "bf9cdffcc510639a9f0d9c43ec8a389951cb016cd01a967cef1c2585562a642d"
-      },
-      "license": "CC BY-SA 4.0",
-      "sources": [
-        {
-          "name": "JMdict",
-          "holder": "James William Breen and the Electronic Dictionary Research and Development Group",
-          "license": "CC BY-SA 4.0",
-          "url": "https://www.edrdg.org/wiki/JMdict-EDICT_Dictionary_Project.html",
-          "licenseURL": "https://www.edrdg.org/edrdg/licence.html"
-        }
-      ],
-      "version": "20261108",
-      "contentSha256": "050ceda2f619bfc3d5243ffd1b0c549a3cc9ebf6c1ba62ac8fcbb61db7e52ec4",
+      "summary": "JMdict の分野の印から作成（JMdict 2026-12-02 版）",
       "samples": [
         {
           "word": "抑うつ症群",
@@ -766,7 +747,26 @@
           "word": "おなら恐怖症",
           "reading": "おならきょうふしょう"
         }
-      ]
+      ],
+      "entries": 268,
+      "kind": "noun",
+      "file": {
+        "url": "https://github.com/TetsuakiBaba/iroha/releases/download/term-dictionaries-v1/jmdict-psychology-20261202-c1c37584.tsv",
+        "bytes": 12872,
+        "sha256": "23ba0d1405ff786d38ebb310d9ebb7bfb9971b80df907c0b5a2fd5a4ebc07b19"
+      },
+      "license": "CC BY-SA 4.0",
+      "sources": [
+        {
+          "name": "JMdict",
+          "holder": "James William Breen and the Electronic Dictionary Research and Development Group",
+          "license": "CC BY-SA 4.0",
+          "url": "https://www.edrdg.org/wiki/JMdict-EDICT_Dictionary_Project.html",
+          "licenseURL": "https://www.edrdg.org/edrdg/licence.html"
+        }
+      ],
+      "version": "20261202",
+      "contentSha256": "c1c375847ae6b9f3b2f60dda6714b7797503c71c88dd72a4de110c1948d99d6e"
     },
     {
       "id": "hyakuyaku",
@@ -832,25 +832,6 @@
       "name": "地名（市区町村・町域）",
       "group": "地名・固有名詞",
       "summary": "日本郵便の郵便番号データの都道府県・市区町村・町域の名前",
-      "entries": 86273,
-      "kind": "place",
-      "file": {
-        "url": "https://github.com/TetsuakiBaba/iroha/releases/download/term-dictionaries-v1/japanpost-places-20261108.tsv",
-        "bytes": 2994490,
-        "sha256": "de24dc8c1bc676089fec053712cefecd5fee4a0e00f468faffdcf30ec8c09031"
-      },
-      "license": "著作権を主張しない（配布自由）",
-      "sources": [
-        {
-          "name": "郵便番号データ",
-          "holder": "日本郵便株式会社",
-          "license": "著作権を主張しない（配布自由）",
-          "url": "https://www.post.japanpost.jp/service/search/zipcode/download/readme.html",
-          "licenseURL": "https://www.post.japanpost.jp/service/search/zipcode/download/utf-readme.html"
-        }
-      ],
-      "version": "20261108",
-      "contentSha256": "81e6b3ad1c1a996e87da61b2b9bd57a91a7904fc0ff5e63944d87f3ee90f110b",
       "samples": [
         {
           "word": "東嶺町",
@@ -884,7 +865,26 @@
           "word": "南外土場",
           "reading": "なんがいどば"
         }
-      ]
+      ],
+      "entries": 86275,
+      "kind": "place",
+      "file": {
+        "url": "https://github.com/TetsuakiBaba/iroha/releases/download/term-dictionaries-v1/japanpost-places-20261202-60226857.tsv",
+        "bytes": 2994593,
+        "sha256": "6201f2c453bc3b13383ba8397390b3d206134cb8e5a2e9c30b32574134e5b733"
+      },
+      "license": "著作権を主張しない（配布自由）",
+      "sources": [
+        {
+          "name": "郵便番号データ",
+          "holder": "日本郵便株式会社",
+          "license": "著作権を主張しない（配布自由）",
+          "url": "https://www.post.japanpost.jp/service/search/zipcode/download/readme.html",
+          "licenseURL": "https://www.post.japanpost.jp/service/search/zipcode/download/utf-readme.html"
+        }
+      ],
+      "version": "20261202",
+      "contentSha256": "6022685714e799955d412e1faa472fd274ec5d54dbdb33f5b67af488332ed2e3"
     },
     {
       "id": "wikidata-people",
@@ -925,12 +925,12 @@
           "reading": "まえかわゆういち"
         }
       ],
-      "entries": 215525,
+      "entries": 217001,
       "kind": "person",
       "file": {
-        "url": "https://github.com/TetsuakiBaba/iroha/releases/download/term-dictionaries-v1/wikidata-people-20261119-7a314084.tsv",
-        "bytes": 7512457,
-        "sha256": "cd3baf4c91e13da4b991ac39ef048ef13ec817390733074cb85d466eae9b12a8"
+        "url": "https://github.com/TetsuakiBaba/iroha/releases/download/term-dictionaries-v1/wikidata-people-20261202-d0021c87.tsv",
+        "bytes": 7562917,
+        "sha256": "d3048fc58e3996a0f2385199b2511474f58b7f063a0476e3f5b476b4255494b0"
       },
       "license": "CC0 1.0",
       "sources": [
@@ -942,8 +942,8 @@
           "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/deed.ja"
         }
       ],
-      "version": "20261119",
-      "contentSha256": "7a314084c0e9d626e900c906d7734f086688f39554f164529b247f5bbe78d0bf"
+      "version": "20261202",
+      "contentSha256": "d0021c876544121f4a57d0d9437c568b8e733e452535799b43aab72b4792b717"
     },
     {
       "id": "wikidata-stations",
@@ -984,12 +984,12 @@
           "reading": "くじ"
         }
       ],
-      "entries": 13973,
+      "entries": 13977,
       "kind": "place",
       "file": {
-        "url": "https://github.com/TetsuakiBaba/iroha/releases/download/term-dictionaries-v1/wikidata-stations-20261119-6d9b8b68.tsv",
-        "bytes": 429317,
-        "sha256": "74feef03188fd71f96c3d978c26869b673467382824ed691d060da941544c2b6"
+        "url": "https://github.com/TetsuakiBaba/iroha/releases/download/term-dictionaries-v1/wikidata-stations-20261202-64ad4d91.tsv",
+        "bytes": 429517,
+        "sha256": "91607fd326d063cedec9f08bbed4466a933549ad068cffc5966fea7609bf95e9"
       },
       "license": "CC0 1.0",
       "sources": [
@@ -1001,8 +1001,8 @@
           "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/deed.ja"
         }
       ],
-      "version": "20261119",
-      "contentSha256": "6d9b8b68016726d69ddece48b77a249b5f905f1e1d529d26d7a76ee5701a9946"
+      "version": "20261202",
+      "contentSha256": "64ad4d91b539a981899db217020e58c9bf2678b7e22fd93a47eb1945f0c8e781"
     },
     {
       "id": "wikidata-shrines-temples",
@@ -1043,12 +1043,12 @@
           "reading": "きのわじんじゃ"
         }
       ],
-      "entries": 12336,
+      "entries": 12339,
       "kind": "properNoun",
       "file": {
-        "url": "https://github.com/TetsuakiBaba/iroha/releases/download/term-dictionaries-v1/wikidata-shrines-temples-20261119-ea87e227.tsv",
-        "bytes": 461908,
-        "sha256": "a46e15c3e6113c61b162fff5a39c8b1e208520b8d33477bb7b8d309e069f9461"
+        "url": "https://github.com/TetsuakiBaba/iroha/releases/download/term-dictionaries-v1/wikidata-shrines-temples-20261202-c0a174c2.tsv",
+        "bytes": 461989,
+        "sha256": "9a319dda71e610c972383d2b3a5b80bd435b0859ceee98251e162f112f7ee3e7"
       },
       "license": "CC0 1.0",
       "sources": [
@@ -1060,8 +1060,8 @@
           "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/deed.ja"
         }
       ],
-      "version": "20261119",
-      "contentSha256": "ea87e227bf99f58dfd1efbc332059bb43f9f1d8efad56dd3b1d82aeff9f854ee"
+      "version": "20261202",
+      "contentSha256": "c0a174c266ea1b3069e5a36a79a5dd2077912b908688e18431720811158e8efc"
     },
     {
       "id": "wikidata-former-municipalities",
