@@ -40,7 +40,7 @@ iroha の設定（辞書・学習 > 専門辞書）から追加する辞書で�
 出典とライセンスの一覧は NOTICE.txt にもあります。元データから語を選び、読みをひらがなにそろえ、重複を除くなど
 加工して作りました。各辞書は元データと同じライセンスで配布し、ほかに条件は付けません。内容の正確さは保証しません。
 
-- 分野別の用語（jmdict-*）: CC BY-SA 4.0（https://creativecommons.org/licenses/by-sa/4.0/deed.ja）
+- 分野別の用語、料理・食材・魚、動物・植物の名前（jmdict-*）: CC BY-SA 4.0（https://creativecommons.org/licenses/by-sa/4.0/deed.ja）
   This dictionary uses the JMdict dictionary files. These files are the property of the Electronic Dictionary Research
   and Development Group, and are used in conformance with the Group's licence (https://www.edrdg.org/edrdg/licence.html).
   Copyright: James William Breen and the Electronic Dictionary Research and Development Group.

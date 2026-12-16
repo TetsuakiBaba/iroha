@@ -12,6 +12,8 @@
 
 元データとライセンス（再配布の条件を確かめたものだけを使う。2026-11-08 確認）:
   - JMdict（EDRDG、CC BY-SA 4.0）: 語義に付いた分野の印（&med; &comp; など）で分野ごとに分ける。
+    料理・食材・魚と動植物の名前には印の無い語が多いので、英語の訳語の書き方（学名・料理を表す語）でも選ぶ
+    （`JMDICT_FOOD` / `JMDICT_LIFE`。訳語は選ぶためだけに使い、辞書には入れない）。
     EDRDG のライセンスは**配る版を新しく保つこと**を求める（Section 4）。作り直して公開し直す
   - 百薬辞書（奈良先端科学技術大学院大学 ソーシャル・コンピューティング研究室、CC BY 4.0）
   - 郵便番号データ（日本郵便。郵便番号データについては著作権を主張せず、配布は自由と明記）
@@ -75,7 +77,7 @@ SOURCE_JMDICT = {
         " (https://www.edrdg.org/edrdg/licence.html).",
         "Copyright: James William Breen and the Electronic Dictionary Research and Development Group",
         "ライセンス: CC BY-SA 4.0（https://creativecommons.org/licenses/by-sa/4.0/deed.ja）。この辞書も CC BY-SA 4.0 で配布する",
-        "使ったのは日本語の見出し（keb）・読み（reb）・分野の印（field）だけで、英語などの訳語は含めていない",
+        "含めたのは日本語の見出し（keb）と読み（reb）だけで、英語などの訳語は含めていない（分野の印と訳語は語を選ぶためにだけ使った）",
         "無保証: EDRDG のライセンス（Section 5）のとおり、データは無保証で、利用者が責任を負う",
     ],
 }
@@ -138,8 +140,8 @@ COMMON_NOTICES = [
 
 # MARK: - JMdict の分野のまとめ方
 
-# 分野の印（JMdict の entity 名）→ 辞書。印の一覧は JMdict の DTD にある。学術分野だけを辞書にする
-# （料理・スポーツ・囲碁将棋などの印もあるが、専門辞書としては後回しにした）
+# 分野の印（JMdict の entity 名）→ 辞書。印の一覧は JMdict の DTD にある。ここは学術分野だけ
+# （料理は下の JMDICT_FOOD。スポーツ・囲碁将棋などの印もあるが、専門辞書としては後回しにした）
 JMDICT_GROUPS = [
     ("jmdict-medicine", "医学", ["med", "anat", "dent", "physiol", "pharm", "pathol", "surg", "embryo", "vet"]),
     ("jmdict-computing", "情報・コンピュータ", ["comp", "internet"]),
@@ -155,6 +157,168 @@ JMDICT_GROUPS = [
     ("jmdict-religion", "宗教・哲学", ["Buddh", "Shinto", "Christn", "phil", "jpmyth"]),
     ("jmdict-psychology", "心理学", ["psy", "psych", "psyanal"]),
 ]
+
+# MARK: - JMdict から選ぶ料理・食材・魚と、動植物の名前（2026-12-16、利用者の要望）
+
+# 料理の印（&food;）が付いているのは料理の語の一部で、魚・野菜や「茶碗蒸し」「回鍋肉」には付いていない。
+# そこで印の無い語は、英語の訳語で選ぶ:
+#   - 動植物: 訳語に学名がある（「ice goby (Leucopsarion petersii)」「any fish of the family Gadidae」）
+#   - 料理・食材: 訳語の中心の名詞が食べ物を表す（「pork miso soup」の soup）か、学名のある語のうち食べるもの（魚・貝・野菜など）
+JMDICT_FOOD = ("jmdict-food", "料理・食材・魚", "料理の名前と、魚・貝・野菜・果物・きのこなどの食材の名前")
+JMDICT_LIFE = ("jmdict-life", "動物・植物の名前", "魚・鳥・虫・けもの・草木などの名前")
+JMDICT_FOOD_GROUP = "食べ物・生き物（JMdict）"
+
+# 学名に見えて学名でない「大文字で始まる語 + 小文字の語」の、はじめの語（「(Japanese persimmon …)」など）
+NOT_GENUS = set("""
+Japanese Chinese Korean Edo Buddhist Heian Pacific Japan Meiji American French Indian Western Kamakura Greek Shinto Asian
+Hindu Russian German Kyoto China Italian Zen Nara Brazilian Tang Internet African English Oriental Egyptian Nintendo States
+Korea Roman Osaka Islamic European Imperial Atlantic Tokyo Kanto Buddha Vietnamese British Kansai World Kinki Christian Dutch
+Taiwanese Spring Autumn Indonesian Spanish Hawaiian Ainu Moon Okinawan Australian Thai Taiwan Mexican Turkish Persian Arabic
+Tibetan Mongolian Portuguese Swedish Norwegian Danish Finnish Polish Swiss Austrian Canadian Siberian Manchurian Himalayan
+Eurasian Mediterranean Caribbean Ryukyu Okinawa Hokkaido Tohoku Kyushu Shikoku North South East West Northern Southern Eastern
+Central New Old Great The Any Used One Also May Not For From With Esp Usu Incl Iranian Filipino Burmese Malaysian Cuban Peruvian
+Argentinian Scandinavian Irish Scottish Welsh Hungarian Ukrainian Romanian Georgian Jewish Catholic Ancient Classical Sichuan
+Szechuan Cantonese Shanghai Beijing Hong Nagoya Nagasaki Kagoshima Hiroshima Aomori Akita Homo
+Doberman Pan God Galilean Tasmanian Fallopian Federation Pugwash Tai Iceland Arthurian Alaskan Nabeshima Koya Sufi Epinephrine Shonagon Chen
+Dei Eine Krasnyi Institut Liaisons Organisation Myortvye Vespri Perry Sauvignon Pinot Grenache Terret Fossilia Venus
+""".split())
+# 食べるものになる動植物を表す語（訳語の中心の語に当てて、学名のある語から食材になるものを選ぶ）
+EDIBLE_LIFE = re.compile(
+    r"(?:(?!star|jelly|silver|self|unself)[a-z]*fish|sharks?|stingrays?|skates?|rays?|eels?|gob(?:y|ies)|bream|breams"
+    r"|mackerels?|tuna|bonito|flounders?|soles?|halibuts?|turbot|salmon|trout|chars?|carps?|sardines?|anchov(?:y|ies)|herrings?|cods?"
+    r"|gadid|pollocks?|haddock|wrasses?|groupers?|puffers?|sculpins?|yellowtails?|amberjacks?|barracudas?|saur(?:y|ies)|smelts?|whitings?"
+    r"|perch|bass|basses|croakers?|congers?|pikes?|garfish|halfbeaks?|beltfish|stonefish|monkfish|goosefish|porg(?:y|ies)|needlefish|sandlance|shad|gizzard|seerfish|dace|bluefish|loach|loaches|minnows?|lampreys?|mullets?|snappers?|grunts?|jacks?|pompanos?|gurnards?|sturgeons?|greenlings?"
+    r"|clams?|shells?|shellfish|oysters?|scallops?|abalones?|cockles?|mussels?|whelks?|conchs?|periwinkles?|crabs?|shrimps?|prawns?|lobsters?"
+    r"|squids?|octopus(?:es)?|sea urchins?|sea cucumbers?|sea squirts?|seaweeds?|kelp|laver|nori|vegetables?|mushrooms?"
+    r"|truffles?|fruits?|radish(?:es)?|daikon|beans?|peas?|citrus|herbs?|leeks?|onions?|garlic|ginger|yams?|potato(?:es)?|taros?|cabbages?"
+    r"|lettuces?|spinach|melons?|watermelons?|gourds?|cucumbers?|eggplants?|aubergines?|pumpkins?|squash(?:es)?|chestnuts?|walnuts?|almonds?"
+    r"|hazelnuts?|peanuts?|nuts?|plums?|apricots?|peach(?:es)?|pears?|apples?|grapes?|[a-z]*berr(?:y|ies)|persimmons?|mandarins?|tangerines?"
+    r"|oranges?|lemons?|limes?|grapefruits?|pomelos?|yuzu|loquats?|figs?|pomegranates?|bananas?|pineapples?|mango(?:es)?|papayas?|kiwis?"
+    r"|lychees?|burdocks?|carrots?|turnips?|beets?|lotus|bamboo shoots?|parsley|celery|peppers?|perilla|mustard|wasabi|horseradish|sesame"
+    r"|rice|wheat|buckwheat|barley|millet|oats?|rye|maize|corn|sorghum|soybeans?|lentils?|basil|mint|thyme|sage|rosemary|coriander|cumin"
+    r"|fennel|dill|cinnamon|cloves?|nutmeg|saffron|turmeric|cardamom|vanilla|olives?|avocado(?:es|s)?|tomato(?:es)?|okra|asparagus|artichokes?"
+    r"|broccoli|cauliflower|kale|chard|chives?|shallots?|edible|chicken|bracken|fiddlehead|butterbur|seaperch|seabass|sillago|sculpin|alfonsino|filefish|horsetail"
+    r"|udo|ginkgo|coconuts?|dates?|jujubes?|cacao|coffee|tea)"
+)
+# 上のうち、食べ物でない意味でも使う英語（ray = 光線、date = 日付、sage = 賢人）。学名の無い語では使わない
+AMBIGUOUS_EDIBLE = set("""ray rays date dates sage jack jacks perch bass basses sole soles char chars mint nut nuts skate skates pike pikes smelt
+whiting grunt grunts shell shells lime limes corn rye udo okra dace shad gizzard clove cloves fig figs edible horsetail pear pears""".split())
+# 2 語で食べるものを表す語（中心の語だけでは決められないもの）
+EDIBLE_PHRASES = re.compile(
+    r"\b(?:sea squirts?|sea bass|sesame seeds?|boiled fish|candied|lotus roots?|bamboo shoots?|sand lances?|gizzard shad|royal fern|beef stroganoff|edible (?:seaweed|alga|mushroom|fungus|plant|fern)s?)\b")
+# 食べる魚ではなく、観賞用などで知られる魚
+ORNAMENTAL_LIFE = re.compile(
+    r"\b(?:butterfly|damsel|angel|clown|surgeon|parrot|hawk|lion|rainbow|paradise|fighting|hatchet|pipe|lung|dragon|goat|rabbit|box|cow|trigger|lantern"
+    r"|archer|arrow)fish\b|\b(?:pygmy|dwarf) gob(?:y|ies)\b|\bgoldfish\b|\bcichlids?\b")
+# 食べ物を表す名詞（訳語の中心の語がこれなら料理・食材）
+FOOD_HEADS = set("""
+dish dishes cuisine soup soups stew stews broth noodle noodles pasta spaghetti ramen udon soba rice porridge gruel congee risotto
+sushi sashimi tempura tofu miso natto pickle pickles kimchi cake cakes cupcake pancake pancakes cheesecake bread breads toast bun buns
+roll rolls sandwich sandwiches burger hamburger pizza pie pies tart pastry pastries cookie cookies biscuit biscuits cracker crackers
+candy candies confection confections confectionery sweet sweets chocolate dessert desserts pudding puddings custard jelly jam ice-cream
+dumpling dumplings gyoza omelette omelet omelettes egg eggs salad salads sauce sauces dressing dip seasoning seasonings condiment
+condiments spice spices vinegar salt sugar syrup honey flour starch mayonnaise ketchup meat meats beef pork chicken mutton lamb venison
+ham hams sausage sausages bacon steak steaks cutlet cutlets roast barbecue liver tripe gizzard fillet fillets filet roe caviar milk cheese cheeses
+butter cream yogurt yoghurt vegetable vegetables mushroom mushrooms fruit fruits nut nuts bean beans soybean soybeans sprouts sprout
+seaweed kelp nori laver curry curries croquette croquettes fritter fritters fries snack snacks food foods foodstuff foodstuffs
+delicacy delicacies appetizer appetizers tea teas coffee sake liquor liqueur wine wines beer beers juice juices cocktail cocktails
+beverage beverages lemonade soda shochu whisky whiskey brandy fishcake fishcakes hotpot hotchpotch chowder sukiyaki yakitori
+dashi konjac mochi manju yokan daifuku senbei tsukudani squid octopus shrimp shrimps prawn prawns crab crabs lobster oyster oysters
+clam clams scallop scallops abalone eel eels tuna salmon mackerel sardine sardines bream cod herring trout bonito yellowtail fish
+cabbage radish radishes onion onions leek leeks carrot carrots potato potatoes eggplant eggplants cucumber cucumbers pumpkin melon
+melons persimmon persimmons chestnut chestnuts walnut walnuts plum plums apple apples orange oranges grape grapes peach pear strawberry
+""".split())
+# 食べ物の名詞が中心でも料理・食材ではない語義（器・道具・漁・店・作業・比喩など）
+NOT_FOOD = re.compile(
+    r"\b(?:plates?|trays?|saucers?|bowls?|cups?|pots?|knife|knives|chopsticks|tableware|container|vessel|shops?|stores?|stall|market|seller"
+    r"|merchant|dealer|vendor|maker|factory|industry|farmer|farming|farm|fishing|fisher(?:y|ies|man)|boats?|nets?|counter for|ration|stipend"
+    r"|salary|tax|tribute|offering|crest|pattern|colou?r|coloured|idiom|metaphor|slang|person|people|someone|woman|man|girl|boy|child|baby|head"
+    r"|face|field|paddy|paddies|planting|harvest|harvesting|poison|poisoning|disease|blight|allergy|ceremony|ritual|festival|game|dance|song"
+    r"|poem|story|myth|legend|god|deity|constellation|zodiac|school of|tank|bowl|pond|trap|hook|bait|lure|price|act of|way of|manner|oil paint"
+    r"|feed|fodder|fertili[sz]er|soap|cosmetic|medicine|medicinal|drug|stone|fossil|leather|skin|bones?|scales?|fins?|gills?|hairstyle|chignon|dice|die|wages|earnings|grain of|eating|drinking|drinker|eater|drunk|sumo|bathwater|computer|internet|penis|vagina|breasts?|testicles?|buttocks|face cream|cold cream|cosmetics|glue|adhesive|cement|lens|bullet|bomb|gun|clothes|fabric|cloth|button|traffic|congestion|paper jam|cash on delivery|(?:forward|backward|barrel|western|belly) rolls?|(?:shaving|cuticle|nourishing|hygienic|vanishing|hair|hand|night|foot|cleansing|moisturi[sz]ing) cream|basic salt|acid salt|neutral salt|iron salt|lithium salt|rochelle salt|epsom salts?|molten salt|fused salt|caustic|scroll|screw|orange \\(colou?r\\)|methyl|cadmium|coupling|egg white of|selfish|love|hope|effort|lifestyle|meal for|sexual|erotic|window dressing|red herring|couch potato|lily|flower|blossom|hospital)\b", re.I)
+# 語義の注記のうち、料理・食材として選ばないもの（俗な語・四字熟語・商品名・作品名など）
+NOT_FOOD_MISC = {"vulg", "X", "derog", "yoji", "id", "proverb", "product", "company", "organization", "org", "work", "person", "char", "obs", "joc", "net-sl"}
+# 上の規則で選ばれるが、料理・食材の名前ではない語（書き出した一覧を読んで見つけたもの）
+JMDICT_FOOD_EXCLUDE = set("""
+ちんちん なおこ カップリングシュガー ガーデンスモーカー キウイ クリーンライス グリル グルメ コロンブスの卵 シェービングフォーム シャーレ ペトリ皿 スクランブル
+セッション ソフト ドリップ トロピカルフィッシュ パラボラ ファインフード ファッションフード ホット メイク メイン リバースロール レインボーフィッシュ ローター ロータス
+ロール ワセリン 愛の結晶 為 胃液 育成栽培 一巻 横転 仮繃帯 可憐 河童 我儘 我が儘 芽 芽生え 介鱗 灰汁洗い 絵に描いた餅 掛け 官話 甘美 缶 軍籍 傾差 蛍雪の功 結果 結晶 血糖 賢人
+戸板 糊 光り物 三枚 産物 子 子持ち 雌ねじ 自炊 実 収穫 渋滞 掌中の珠 上がり 心の糧 神主 刃 垂れ 生 生物 盛り 聖人 切り盛り 洗濯糊 体裁上 代金引換 地上げ屋 中手 鉄砲 天 当て 豆まき 奴 二十世紀
+乳状液 熱帯魚 肺肝 莫大 麦搗き 箆 包丁 未通女 無欲 目覚まし 目玉 揚げ 冷 漿液 矮小 化粧 五色 面 包帯 洗い物 結実 蒸発皿 無私 滅私 身勝手 白壁 酒色 賜物 摘果 茶話 巻紙 髪油 兜蟹 豆粒 着尺地 真砂
+塗り薬 茶飲み話 自儘 酒断ち 追い炊き 平皿 施米 肝胆 交通渋滞 紙巻き 種芋 尿糖 虫卵 受精卵 未受精卵 無精卵 有精卵 割れた卵 傷んだトマト 熟れた果実 血液中の糖 打ち物 鬱金色 押し目 気付け薬 恬淡 藻塩草 草本
+選果 選炭 麦蒔き 掛け物 近海物 絹一匹 巻子本 流行の粋 梨の実 豆腐一丁 粗末なお菜 濃いスープ 旬の魚 コーヒーブラウン 観賞魚 飴と鞭 モザイク卵 ガス液 化学的酸素要求量 菓子皿 芽立ち 巻取り紙 お巡り 株主資本利益率
+国連食糧農業機関 国際連合食糧農業機関 ＳＡＬＴ タロウ マイロ パンと見世物 半田フィレット サラ金 餌袋 快食快便 快食快眠 紅顔可憐 公正無私 辛酸甘苦 無欲無私 ごま塩頭 前転 後転 アイコ 馬鹿ップル ハンドクリーム 柑子色
+地ビールレストラン イートイン 甲斐路 入刀 長熨斗 爪哇 テイスティング 深皿 盛り塩 ビッグアップル 刺し箸 アクリルシロップ 三水 子の日 子の日の遊び 小松引き 子忌み 書痴 非売知 膂宍 回転寿司 忍辱 一文字 ナイトロジェンマスタード
+エージェントオレンジ 葦登 櫛水母 鹿 普通話 巨蟹宮 双魚宮 代引き キャッシュオンデリバリー ＣＯＤ 街金 種なし 掃除魚 チンカス 凝り 喉 紙づまり 装 生り 伏角 ＡＮＺＡＣ 潤滑ゼリー 植物性 カドミウムオレンジ メチルオレンジ パイパイ
+カーきち 流しそうめん 提げ重 稲掛け 稲架 田んぼアート 虫魚 どぶ 汗の結晶 珍陀 薬石 醤油皿 レクイエムシャーク 籾摺り 洲走 精製塩 黒液 陪堂 お茶汲み 茶汲み グラタン皿 後ろ言 楝 雄町 放蕩者 食器洗い 生成り 腹の足し 黒玉 草摘み
+磯遊び 当然の報い 恣心 四端 橙赤色 芽吹き 内助の功 一瓢 鷸蚌 掌の玉 手底の玉 揉捻 四畳半趣味 芝蘭 パイ型 贖罪の羊 努力の賜物 関路の鳥 リチウム塩 きんとと 鯰絵 横メシ サンドイッチファック 屈曲位 板ずり 配食 ライスワーク デザートコース
+新メニュー 髻鬟 ホールフーズ 金の卵 縛帯 舂米 陪膳 哺 茗 クラブ 伏せ糊 マン汁 命の水 フットクリーム 保湿クリーム クレンジングミルク クリームクリーナー 落果 生活の糧 溶融塩 融解塩 玩菓 北方話 月夜の蟹 大渋滞 男飯 芋洗い 砂嚢 顔彩
+辻占煎餅 泥饅頭 きちがい水 ラムネ菓子 クリーム剤 蝶ネジ 飯マズ ドドメ マン肉 バットフィッシュ ターンオーバー レッドヘリング ワンホール ヌン活 エプソムソルト カルルス泉塩 泉塩 ロッシェル塩 塩基性塩 酸性塩 中性塩 鉄塩 重炭酸ナトリウム
+重炭酸ソーダ 苛性ソーダ 曹達 仕上塩 ソーダ石灰 髀肉 髷 好い目 頼みの綱 一条の光 ランデブー 追い焚き 現身 亜聖 トップガン オッパイ 州浜 火炎瓶 厚板 戸毎眼張 虫魚
+一越ちりめん ちゃんこ屋 寿司桶 鮨桶 巻き取り紙 巻取紙 晩生 重炭酸曹達 セミビュッフェ 莫迦 馬鹿 所産 生活のかて 日日の糧 日々の糧 日日のかて 桃李 咬𠺕吧 サービスプレート 丸太 柊 千枚 早生 なまず絵 フライ返し 紐 飯切 怒りの葡萄 金瓶梅 時計じかけのオレンジ 手巻き 位置皿 製造日 満期日
+""".split())
+
+
+def jmdict_genera(root: ET.Element) -> set[str]:
+    """訳語に出てくる学名の属名。「大文字で始まる語 + 小文字の語」のうち、小文字の語が英語の文に出てこないもの"""
+    english: set[str] = set()
+    pairs: set[tuple[str, str]] = set()
+    for gloss in root.iter("gloss"):
+        text = gloss.text or ""
+        english.update(re.findall(r"\b[a-z]{3,}\b", re.sub(r"\([^()]*\)|\b[A-Z]\w+(?: [a-z]+){1,3}", " ", text)))
+        pairs.update(re.findall(r"\b([A-Z][a-z]{2,}) ([a-z]{3,})\b", text))
+    return {g for g, species in pairs if g not in NOT_GENUS and (species in ("spp", "japonica", "nameko") or species not in english)
+            and (species in ("spp", "japonica", "nameko") or re.search(r"(?:us|a|um|is|e|i|ns|x|or|on|os|es|er|ops|yx|as|ys|ar|ex|al)$", species))}
+
+
+def is_life_sense(gloss: str, genera: set[str]) -> bool:
+    """訳語が動植物の名前か（学名・科や属の名前がある）。細菌・ウイルスと、植物などから作った物は除く"""
+    if re.search(r"virus|bacteri|bacill|coccus|\bgerm\b|Salmonella|Listeria|Helicobacter|Vibrio|Pseudomonas|Serratia|Coxiella|Nosema|Fossilia"
+                 r"|\bpaper (?:made|produced)|paper made|\bmat made|lacquer made|Paris (?:club|green)|infection", gloss):
+        return False
+    if "species of " in gloss or re.search(r"\b[A-Z][a-z]+(?:idae|aceae|iformes|oidea)\b", gloss):
+        return True
+    return any(g in genera for g, _ in re.findall(r"\b([A-Z][a-z]{2,}) ([a-z]{3,})\b", gloss))
+
+
+# 訳語の中心の名詞のあとに来る語（ここより前だけを見る）
+GLOSS_BREAK = re.compile(
+    r"[,:/]| (?:with|in|of|made|from|on|used|served|for|that|which|eaten|stuffed|wrapped|topped|containing|to|at|by|filled|covered|dressed"
+    r"|mixed|consisting|prepared|without|using|like|as|is|are|being|coated|preserved|garnished|caught|sold|sprinkled|before|after|when) ")
+# 名詞の前にも後ろにも来る、調理の仕方を表す語（「twice cooked pork」「preserved food boiled in …」）。後ろに来る形も見る
+GLOSS_COOKED = re.compile(r" (?:boiled|simmered|grilled|fried|deep-fried|stir-fried|cooked|pickled|steamed|marinated|seasoned|roasted|baked|dried|flavou?red) ")
+
+
+def gloss_heads(gloss: str) -> set[str]:
+    """訳語の中心の名詞の候補（「pork miso soup with vegetables」なら soup。「fish or meat」なら fish と meat）"""
+    text = re.sub(r"\([^()]*\)", " ", gloss).strip()
+    phrase = GLOSS_BREAK.split(text + " ")[0]
+    heads = set()
+    for part in re.split(r" (?:and|or) |&", phrase):
+        for chunk in (part, GLOSS_COOKED.split(part + " ")[0]):
+            words = re.findall(r"[A-Za-z-]+", chunk)
+            if words:
+                heads.add(words[-1].lower())
+    return heads
+
+
+def is_food_gloss(glosses: list[str]) -> bool:
+    """訳語（はじめの 2 つ）の中心の名詞が、料理か食材を表すか"""
+    if any(EDIBLE_PHRASES.search(re.sub(r"\([^()]*\)", " ", gloss)) for gloss in glosses[:2]):
+        return True
+    heads = {h for gloss in glosses[:2] for h in gloss_heads(gloss)}
+    return any(h in FOOD_HEADS or (h not in AMBIGUOUS_EDIBLE and EDIBLE_LIFE.fullmatch(h)) for h in heads)
+
+
+def is_edible_life(glosses: list[str]) -> bool:
+    """動植物の名前の訳語が、食材になるものを表すか。「(species of rockfish)」のように括弧の中にあるものも見る"""
+    if ORNAMENTAL_LIFE.search(" ".join(glosses)):
+        return False
+    kinds = [m for g in glosses for m in re.findall(r"(?:species|variety|type|kind|genus|family) of ([A-Za-z -]+)", g)]
+    if EDIBLE_PHRASES.search(" ; ".join(glosses)):
+        return True
+    return any(EDIBLE_LIFE.fullmatch(h) for gloss in glosses + kinds for h in gloss_heads(gloss))
+
 
 # 表記・読みの注記のうち、変換の候補に出さないもの（古い・不規則・検索用の表記）
 JMDICT_SKIP_KANJI_INFO = {"iK", "oK", "rK", "sK"}
@@ -406,7 +570,69 @@ def build_jmdict() -> list[Pack]:
                     if "・" in word and re.fullmatch(r"[ァ-ヺー・]+", word):
                         pack.add(reading, word.replace("・", ""))
                     pack.add(reading, word)
-    return packs
+    return packs + build_jmdict_food_and_life(root, version)
+
+
+def build_jmdict_food_and_life(root: ET.Element, version: str) -> list[Pack]:
+    """料理・食材・魚の辞書と、動物・植物の名前の辞書（選び方は `JMDICT_FOOD` の説明）"""
+    food, life = (
+        Pack(pack_id, name, JMDICT_FOOD_GROUP, f"{summary}（JMdict {version} 版から選んだもの）", [SOURCE_JMDICT])
+        for pack_id, name, summary in (JMDICT_FOOD, JMDICT_LIFE)
+    )
+    genera = jmdict_genera(root)
+    for entry in root.iter("entry"):
+        targets: set[Pack] = set()
+        positions: set[str] = set()
+        is_first = True
+        for sense in entry.iter("sense"):
+            # 品詞は、書いていない語義では前の語義と同じ
+            positions = {p.text for p in sense.findall("pos")} or positions
+            if "n" not in positions:
+                continue
+            # 印も学名も無い語は、1 つめの語義が食べ物のときだけ選ぶ（「奴」「渋滞」「聖人」のような、ほかの意味が主な語を入れない）
+            can_use_gloss = is_first and not {m.text for m in sense.findall("misc")} & NOT_FOOD_MISC
+            is_first = False
+            fields = {f.text for f in sense.findall("field")}
+            if fields <= {"food"} and {m.text for m in sense.findall("misc")} & {"vulg", "X", "derog"}:
+                continue
+            glosses = [g.text or "" for g in sense.findall("gloss") if g.get("g_type") not in ("lit", "fig")]
+            gloss = " ; ".join(glosses)
+            if "food" in fields:
+                targets.add(food)
+            if is_life_sense(gloss, genera) and not fields - {"food", "bot", "zool", "biol", "ent", "ornith", "fish", "agric", "gardn"}:
+                targets.add(life)
+                if is_edible_life(glosses):
+                    targets.add(food)
+            elif can_use_gloss and not fields and is_food_gloss(glosses) and not NOT_FOOD.search(gloss):
+                targets.add(food)
+        if not targets:
+            continue
+        # 魚の名前などは、まれな漢字・古い漢字（rK・oK。「魳」「鱩」）も候補に出せるようにする。不規則な表記（iK・sK）は入れない
+        kanji = [k.findtext("keb") or "" for k in entry.findall("k_ele")
+                 if not {i.text for i in k.findall("ke_inf")} & {"iK", "sK"}]
+        common = {(r.findtext("reb"), k.findtext("keb")) for r in entry.findall("r_ele") if r.find("re_pri") is not None
+                  for k in entry.findall("k_ele") if k.find("ke_pri") is not None}
+        for r in entry.findall("r_ele"):
+            info = {i.text for i in r.findall("re_inf")}
+            if info & {"ik", "ok", "rk"}:
+                continue
+            reading = r.findtext("reb") or ""
+            restricted = [x.text for x in r.findall("re_restr")]
+            if entry.find("k_ele") is None or r.find("re_nokanji") is not None:
+                # 検索用の読み（sk）は、かなの表記としては使わない
+                words = [] if "sk" in info else [reading]
+            else:
+                # 「餃子」の「ぎょうざ」のように、よく打つ読みが検索用の読みになっていることがあるので、漢字の読みとしては使う
+                words = [k for k in kanji if not restricted or k in restricted]
+            for word in words:
+                for pack in targets:
+                    if pack is food and word.replace("・", "") in JMDICT_FOOD_EXCLUDE:
+                        continue
+                    if "・" in word and re.fullmatch(r"[ァ-ヺー・]+", word):
+                        pack.add(reading, word.replace("・", ""))
+                    # 例には、よく使う語の印（ke_pri・re_pri）が付いた見出しのうち、漢字のものを先に選ぶ
+                    pack.add(reading, word, 1 if (reading, word) in common else 0)
+    return [food, life]
 
 
 def build_hyakuyaku() -> Pack:
@@ -570,7 +796,7 @@ def build() -> None:
 
     # 元データごとに作る。取れなかった元データの辞書は前の版を使う
     groups: list[tuple[str, list[str], object]] = [
-        ("jmdict", [g[0] for g in JMDICT_GROUPS], build_jmdict),
+        ("jmdict", [g[0] for g in JMDICT_GROUPS] + [JMDICT_FOOD[0], JMDICT_LIFE[0]], build_jmdict),
         ("hyakuyaku", ["hyakuyaku"], lambda: [build_hyakuyaku()]),
         ("japanpost", ["japanpost-places"], lambda: [build_ken_all()]),
         ("wikidata", [g[0] for g in WIKIDATA_GROUPS], build_wikidata),
