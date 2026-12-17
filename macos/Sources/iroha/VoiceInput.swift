@@ -143,6 +143,8 @@ final class VoiceInput {
     /// 前に読んだときに決めたキーが押されていたか（押した瞬間だけを拾う）
     private var wasDown = false
     private weak var controller: IrohaInputController?
+    /// いまの回の音声は、専用デバイスのマイクから届いているか（始まりと終わりは機器が決める）
+    private var fromDevice = false
     /// 録音中の 1 回ぶん（`VoiceSession`。macOS 26 以降でだけ作る）
     private var session: AnyObject?
     private var startTask: Task<Void, Error>?
@@ -181,9 +183,13 @@ final class VoiceInput {
         guard !started else { return }
         started = true
         syncGlobalMonitor()
+        IrohaDevice.shared.sync()
         NotificationCenter.default.addObserver(
             forName: UserDefaults.didChangeNotification, object: nil, queue: .main
-        ) { [weak self] _ in self?.syncGlobalMonitor() }
+        ) { [weak self] _ in
+            self?.syncGlobalMonitor()
+            IrohaDevice.shared.sync()
+        }
         // アクセシビリティの許可は設定を変えずに与えられるので、アプリが替わるたびにも確かめる
         NSWorkspace.shared.notificationCenter.addObserver(
             forName: NSWorkspace.didActivateApplicationNotification, object: nil, queue: .main
@@ -219,6 +225,8 @@ final class VoiceInput {
     /// 入力メソッドに届いた修飾キーの変化（`controller` が nil なら全体の見張りから。入力ソースを iroha に切り替えて入れる）
     func handleFlagsChanged(_ event: NSEvent, controller: IrohaInputController?) {
         guard VoiceInputSettings.isEnabled || phase != .idle else { return }
+        // 専用デバイスの声のキーで録音している間は、修飾キーで止めない
+        guard !fromDevice else { return }
         let key = phase == .idle ? VoiceInputSettings.holdKey : holdKey
         guard Int(event.keyCode) == key.keyCode else {
             // 他の修飾キーが動いた: ショートカットに使っている
@@ -237,6 +245,52 @@ final class VoiceInput {
     /// 入力メソッドに届いたキー（押している間に来たら、ショートカットに使ったとみなして捨てる）
     func noteKeyDown() {
         if phase == .waiting || phase == .recording { cancel() }
+    }
+
+    // MARK: 専用デバイス（iroha mic・iroha key）のマイク
+
+    /// 専用デバイスの声のキーが、音声と一緒に送ってくるキー（F13）か。専用デバイスがつながっている間は、
+    /// 入力には使わない（ほかのキーとして扱うと、録音を捨ててしまう）
+    func isDeviceVoiceKey(_ event: NSEvent) -> Bool {
+        Int(event.keyCode) == kVK_F13 && IrohaDeviceSettings.isEnabled
+            && IrohaDevice.shared.isConnected
+    }
+
+    /// 専用デバイスから届いた音声。iroha が入力を受け持っていない・ほかの録音の途中なら使わずに捨てる
+    func deviceEvent(_ event: IrohaDeviceAudioStream.Event) {
+        switch event {
+        case .started:
+            // 声を文字にするのは「こえ」モードの役目なので、OFF なら使わない（接続は専用デバイスの設定で決まる）
+            guard VoiceInputSettings.isEnabled, phase == .idle, let controller = activeController else { return }
+            startFromDevice(controller)
+        case .samples(let samples):
+            guard fromDevice, phase == .recording, #available(macOS 26.0, *) else { return }
+            (session as? VoiceSession)?.receive(samples: samples)
+        case .ended(let duration, _):
+            guard fromDevice, phase == .recording else { return }
+            duration >= Self.minimumHold ? finish() : cancel()
+        }
+    }
+
+    private func startFromDevice(_ controller: IrohaInputController) {
+        guard #available(macOS 26.0, *) else { return }
+        generation += 1
+        let generation = self.generation
+        fromDevice = true
+        pressedAt = Self.now()
+        self.controller = controller
+        switchesInputSource = false
+        lastPartial = ""
+        partialShownInPlace = false
+        let session = VoiceSession(kind: VoiceInputSettings.recognizer, source: .external) { text in
+            DispatchQueue.main.async { VoiceInput.shared.receivePartial(text, generation: generation) }
+        }
+        self.session = session
+        phase = .recording
+        startPolling()
+        let name = IrohaDevice.shared.connectedName ?? "専用デバイス"
+        TapInputFeedback.shared.show("● 聞いています（\(name)）", duration: Self.maximumHold + 5)
+        startTask = Task.detached(priority: .userInitiated) { try session.start() }
     }
 
     /// コントローラが入力を受け持った。設定が ON なら、決めたキーの状態を読み始める
@@ -413,6 +467,7 @@ final class VoiceInput {
         if activeController == nil || !VoiceInputSettings.isEnabled { stopPolling() }
         generation += 1
         phase = .idle
+        fromDevice = false
         session = nil
         startTask = nil
         controller = nil
@@ -464,6 +519,17 @@ final class VoiceInput {
     /// 押している間: 離したこと・ほかの入力を見る
     private func pollWhileHeld() {
         let held = Self.now() - pressedAt
+        if fromDevice {
+            // 離したことは機器が知らせる。ここではクリック（入力先が変わる）と長すぎる録音だけを見る
+            // （ほかのキーは `noteKeyDown` で見る。声のキー自身の F13 もキーとして数えられるので、OS の時刻は使えない）
+            for type in [CGEventType.leftMouseDown, .rightMouseDown, .otherMouseDown]
+            where CGEventSource.secondsSinceLastEventType(.combinedSessionState, eventType: type) < held {
+                cancel()
+                return
+            }
+            if phase == .recording, held >= Self.maximumHold { finish() }
+            return
+        }
         // 離したことが `flagsChanged` で届かなかった場合（押している間に入力先が変わったなど）
         if !holdKey.isDown {
             release()

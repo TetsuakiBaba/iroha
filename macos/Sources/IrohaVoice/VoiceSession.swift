@@ -1,5 +1,6 @@
 import AVFoundation
 import Foundation
+import IrohaCore
 import Speech
 
 /// マイクの許可（OS の「プライバシーとセキュリティ > マイク」）
@@ -26,14 +27,22 @@ public enum VoiceMicrophone {
 }
 
 /// マイクから録音しながら認識する 1 回ぶん（キーを押してから離すまで）。
+/// 音声の元は、この Mac のマイクか、呼び出し側が `receive(samples:)` で渡す音声（いろはの専用デバイス iroha mic・iroha key のマイク）
 ///
 /// `start()` はまず録音を始め、認識器の準備はその後に進める（準備の間に話した分は取っておいて後から渡す。
 /// 押してすぐ話し始めても語頭が落ちないようにするため）。`finish()` で録音を止めて、認識結果の全体を返す
 @available(macOS 26.0, *)
 public final class VoiceSession: @unchecked Sendable {
+    public enum Source: Sendable {
+        case microphone
+        /// 16kHz・モノラル・16 ビットの音声を `receive(samples:)` で受け取る。この Mac のマイクには触れない
+        case external
+    }
+
+    private let source: Source
     private let kind: VoiceRecognizerKind
     private let onPartial: @Sendable (String) -> Void
-    private let engine = AVAudioEngine()
+    private lazy var engine = AVAudioEngine()
     private let feeder = AudioFeeder()
     private var analyzer: SpeechAnalyzer?
     private var collector: ResultCollector?
@@ -46,13 +55,39 @@ public final class VoiceSession: @unchecked Sendable {
     private static let trailingSilence = 0.4
 
     /// - Parameter onPartial: 途中の認識結果（確定した分 + 途中の分）。呼ばれるスレッドは決まっていない
-    public init(kind: VoiceRecognizerKind, onPartial: @escaping @Sendable (String) -> Void) {
+    public init(
+        kind: VoiceRecognizerKind, source: Source = .microphone, onPartial: @escaping @Sendable (String) -> Void
+    ) {
         self.kind = kind
+        self.source = source
         self.onPartial = onPartial
     }
 
     /// 録音を始める。マイクが使えなければ例外
     public func start() throws {
+        switch source {
+        case .microphone: prepare(inputFormat: try startMicrophone())
+        case .external:
+            guard let format = Self.externalFormat else { throw VoiceRecognitionError.audioFormatUnavailable }
+            prepare(inputFormat: format)
+        }
+    }
+
+    private static let externalFormat = AVAudioFormat(
+        commonFormat: .pcmFormatInt16, sampleRate: Double(IrohaDeviceAudioPacket.sampleRate), channels: 1, interleaved: true)
+
+    /// 外から届いた音声を渡す（`.external` のとき）。`start()` の前・認識器の準備の間に渡した分も取っておく
+    public func receive(samples: [Int16]) {
+        guard !samples.isEmpty, let format = Self.externalFormat,
+              let buffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: AVAudioFrameCount(samples.count)),
+              let data = buffer.int16ChannelData else { return }
+        buffer.frameLength = buffer.frameCapacity
+        samples.withUnsafeBufferPointer { data[0].update(from: $0.baseAddress!, count: samples.count) }
+        feeder.receive(buffer)
+    }
+
+    /// マイクの録音を始めて、録る音声の形式を返す
+    private func startMicrophone() throws -> AVAudioFormat {
         let input = engine.inputNode
         let inputFormat = input.outputFormat(forBus: 0)
         guard inputFormat.sampleRate > 0, inputFormat.channelCount > 0 else {
@@ -70,7 +105,12 @@ public final class VoiceSession: @unchecked Sendable {
             stopAudio()
             throw error
         }
+        return inputFormat
+    }
 
+    /// 認識器の準備を始める（終わるまでに届いた音声は `feeder` が取っておく）
+    private func prepare(inputFormat: AVAudioFormat) {
+        let feeder = self.feeder
         let kind = self.kind
         let onPartial = self.onPartial
         prepareTask = Task { [weak self] in
@@ -115,6 +155,7 @@ public final class VoiceSession: @unchecked Sendable {
     }
 
     private func stopAudio() {
+        guard source == .microphone else { return }
         if tapInstalled {
             engine.inputNode.removeTap(onBus: 0)
             tapInstalled = false

@@ -105,6 +105,8 @@
 	<string>14.0</string>
 	<key>LSUIElement</key>
 	<true/>
+	<key>NSBluetoothAlwaysUsageDescription</key>
+	<string>irohaの専用デバイス（試作の iroha mic・iroha key）とつなぎ、マイクの音声を受け取るためにBluetoothを使います。音声はこのMacの中で処理し、外部に送りません。</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>「こえ」モードで、キーを押している間に話した内容を文字にするためにマイクを使います。音声はこのMacの中で処理し、外部に送りません。</string>
 	<key>NSPrincipalClass</key>

@@ -519,6 +519,8 @@ final class IrohaInputController: IMKInputController {
     private func handleKey(_ event: NSEvent!, client sender: Any!) -> Bool {
         guard let event, event.type == .keyDown,
               let client = sender as? IMKTextInput else { return false }
+        // 専用デバイス（iroha mic・iroha key）の声のキー（音声は別に届く）。入力の状態には触れない
+        if VoiceInput.shared.isDeviceVoiceKey(event) { return true }
 
         lastKeyEventTime = .now
         // 「こえ」モードのキーを押している間に他のキーが来たら、ショートカットに使ったとみなして録音を捨てる

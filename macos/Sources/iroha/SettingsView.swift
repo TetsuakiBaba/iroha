@@ -244,6 +244,7 @@ private struct InputSettingsTab: View {
             VoiceInputSection()
 
             if developerMode {
+                IrohaDeviceSection()
                 DelimitedAlphabetSection()
             }
 
@@ -421,6 +422,67 @@ private struct TapInputSection: View {
 
     private func describe(_ detection: TapInput.Detection) -> String {
         "\(detection.message)（\(detection.date.formatted(date: .omitted, time: .standard))）"
+    }
+}
+
+/// いろはの専用デバイス（`IrohaDevice`。試作の iroha mic・iroha key。開発者モードの節。2026-12-18）
+private struct IrohaDeviceSection: View {
+    @AppStorage(IrohaDeviceSettings.enabledKey) private var enabled = false
+    @AppStorage(VoiceInputSettings.enabledKey) private var voiceEnabled = false
+    @ObservedObject private var device = IrohaDevice.shared
+
+    var body: some View {
+        Section {
+            HelpToggle(
+                title: "専用デバイスを使う", isOn: $enabled,
+                help: "試作中のirohaの専用デバイス（マイクとボタンの iroha mic、キーボードの iroha key）を使うための設定です。"
+                    + "ほかのマイクやキーボードでは何も変わりません。ONにすると、ペアリング済みの専用デバイスにBluetoothでつなぎ、"
+                    + "つながった機器の種類を表示します。iroha mic と iroha key は同時には使えません（先につながった1台を使います）。"
+                    + "専用デバイスの声のキーを押しながら話すと、専用デバイスのマイクの音声が届き、「こえ」モードと同じように"
+                    + "認識結果が入力中の文字に入ります（「こえ」モードがONのときだけ。このMacのマイクは使いません）。"
+                    + "irohaで入力しているときだけ使えます（それ以外のときに押しても、届いた音声を使わずに捨てます）。"
+                    + "つながっている間、F13キーは声のキーとして扱い、入力には使いません。"
+                    + "Bluetoothの許可が要ります。音声は保存せず、外部にも送りません。この設定は他のMacと同期しません。")
+                .onChange(of: enabled) { _, on in
+                    // ここでだけ Bluetooth の許可を求める（入力の途中でダイアログを出さない）
+                    if on { IrohaDevice.shared.requestAccess() } else { IrohaDevice.shared.sync() }
+                }
+            if enabled {
+                LabeledContent("接続") {
+                    switch device.state {
+                    case .connected(let kind):
+                        Label(
+                            kind.map { "\($0.name) につながっています" } ?? "つながっています（種類が分からない古いファームウェア）",
+                            systemImage: "checkmark.circle"
+                        ).foregroundStyle(.secondary)
+                    case .searching:
+                        Text("見つかりません（つながるのを待っています）").foregroundStyle(.secondary)
+                    case .bluetoothOff:
+                        Text("Bluetoothが使えません").foregroundStyle(.orange)
+                    case .notAuthorized, .off:
+                        HStack {
+                            Text("Bluetoothが許可されていません").foregroundStyle(.orange)
+                            Button("許可を求める") { IrohaDevice.shared.requestAccess() }
+                            Button("システム設定を開く") {
+                                if let url = URL(
+                                    string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Bluetooth") {
+                                    NSWorkspace.shared.open(url)
+                                }
+                            }
+                        }
+                    }
+                }
+                if !voiceEnabled {
+                    Label("声の入力には、上の「こえ」モードをONにしてください", systemImage: "info.circle")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+            }
+        } header: {
+            HelpSectionHeader(
+                title: "専用デバイス",
+                help: "試作中のirohaの専用デバイス（iroha mic・iroha key）の設定です。", developer: true)
+        }
     }
 }
 
@@ -2873,7 +2935,7 @@ private struct AboutSettingsTab: View {
                     title: "開発者モード", isOn: $developerMode,
                     help: "ONにすると、細かな調整や開発者向けの項目を設定画面に表示します"
                         + "（入力: アプリの文章を文脈に使う・打ち間違いの訂正の訂正モデル／休止時間／最低文字数／確信の強さ・"
-                        + "区切り記号で英字を入力・タップ入力（加速度センサを利用するとき）・AIで直す・「こえ」モードの認識結果を記録する、"
+                        + "区切り記号で英字を入力・タップ入力（加速度センサを利用するとき）・AIで直す・「こえ」モードの認識結果を記録する・専用デバイス、"
                         + "辞書・学習: 自分の原稿に合わせる・記号・顔文字・絵文字を候補に出す、"
                         + "選択テキスト: 除外するアプリ、モデル: 推論エンジン・モデルファイルの指定・irohaを再起動・"
                         + "自分の入力で追加学習・変換のベンチマーク、情報: 推論の時間の表示・加速度センサを利用する）。"
