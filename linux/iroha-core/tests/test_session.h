@@ -870,6 +870,15 @@ void TestSessionDisplayConversion() {
     EXPECT_EQ(output.PreeditText(), U"きし");
 }
 
+// F8 では、濁点・半濁点が結合文字でも合成済みのかなと同じ半角カタカナにする
+void TestSessionHalfKatakanaCombiningMarks() {
+    FakeSessionHost host;
+    iroha::InputSession session(&host);
+    Type(session, U"がぱか\u3099は\u309A");
+    EXPECT_EQ(Press(session, Key::DisplayHalfKatakana).PreeditText(), U"ｶﾞﾊﾟｶﾞﾊﾟ");
+    EXPECT_EQ(Press(session, Key::Enter).commit, U"ｶﾞﾊﾟｶﾞﾊﾟ");
+}
+
 // 学習で差し替えた表示を、表示形の指定で退けて確定したら、その学習を消す
 void TestSessionDisplayConversionForgetsLearning() {
     FakeSessionHost host;
@@ -1707,6 +1716,7 @@ void RunSessionTests() {
     TestSessionCommitNowAndReset();
     TestSessionLiveConversionDisabled();
     TestSessionDisplayConversion();
+    TestSessionHalfKatakanaCombiningMarks();
     TestSessionDisplayConversionForgetsLearning();
     TestSessionZSymbols();
     TestSessionAlphabetRun();

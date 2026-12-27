@@ -52,7 +52,7 @@ const char32_t* HalfwidthKana(char32_t c) {
         {U'ラ', U"ﾗ"}, {U'リ', U"ﾘ"}, {U'ル', U"ﾙ"}, {U'レ', U"ﾚ"}, {U'ロ', U"ﾛ"}, {U'ワ', U"ﾜ"},
         {U'ヲ', U"ｦ"}, {U'ン', U"ﾝ"}, {U'ヴ', U"ｳﾞ"}, {U'ヷ', U"ﾜﾞ"}, {U'ヺ', U"ｦﾞ"}, {U'・', U"･"},
         {U'ー', U"ｰ"}, {U'、', U"､"}, {U'。', U"｡"}, {U'「', U"｢"}, {U'」', U"｣"}, {U'゛', U"ﾞ"},
-        {U'゜', U"ﾟ"},
+        {U'゜', U"ﾟ"}, {U'\u3099', U"ﾞ"}, {U'\u309A', U"ﾟ"},
     };
     for (const Pair& pair : kPairs) {
         if (pair.full == c) return pair.half;
