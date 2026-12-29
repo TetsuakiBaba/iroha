@@ -2,8 +2,11 @@
 # ボタンを押さずに書き込む: 1200bps で開いて書き込みの状態にし、ドライブに書く。使い方: flash-serial.sh mic|key
 HERE=$(cd "$(dirname "$0")" && pwd)
 UF2="$HERE/iroha-${1:-}.uf2"
+# 自分でビルドしていなければ、作り方のページで配っているものを使う（iroha mic だけ）
+[ -f "$UF2" ] || UF2="$HERE/../../docs/assets/mic/iroha-${1:-}.uf2"
 [ -f "$UF2" ] || { echo "使い方: $0 mic|key（先に build.sh で作る）" >&2; exit 2; }
-cd ~/iroha-keyboard-build
+ls /dev/cu.usbmodem* >/dev/null 2>&1 || { echo "USB のシリアルが見つからない。USB-C のケーブル（データを送れるもの）でつなぐ" >&2; exit 1; }
+echo "書き込むファイル: $UF2"
 # 書き込みの合図（1200bps で開く）は、USB のシリアルの口が 2 つあるときにどちらが受けるか決まっていないので、
 # ドライブが出るまで口を順に試す（1 つ目だけに送っていて、書き込めていないのに気づかなかった。2026-12-18）
 for port in /dev/cu.usbmodem*; do
