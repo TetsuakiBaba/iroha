@@ -1,0 +1,5 @@
+file_format: "1"
+id: iroha_mic
+name: iroha mic
+type: shield
+requires: [seeed_xiao]

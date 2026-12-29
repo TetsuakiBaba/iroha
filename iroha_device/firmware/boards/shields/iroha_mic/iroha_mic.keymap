@@ -1,0 +1,13 @@
+#include <behaviors.dtsi>
+#include <dt-bindings/zmk/keys.h>
+
+/ {
+    keymap {
+        compatible = "zmk,keymap";
+        default_layer {
+            /* D0 = 声（押している間だけ録音。素早く押して離すとクリック。src/iroha_pointer.c）・D1 = Enter
+             * （離したときに Enter、押したまま動かすとスクロール。どちらになるかを決めるため src/iroha_pointer.c が送る） */
+            bindings = <&kp F13 &none>;
+        };
+    };
+};

@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>iroha mic の作り方 — 部品・データ・組み立て</title>
+<meta name="description" content="声で文字を入れるための専用マイク iroha mic を自分で作る手順です。部品の一覧、基板・ケース・ファームウェアのデータ、発注のしかた、はんだ付けと組み立て、Mac とのつなぎ方をまとめました。">
+<link rel="canonical" href="https://tetsuakibaba.github.io/iroha/mic-build.html">
+<!-- 共有用の画像は website/ogp/（ogp-mic.html を build.sh で docs/assets/img/ogp-mic.png にする） -->
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="iroha（いろは）">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:url" content="https://tetsuakibaba.github.io/iroha/mic-build.html">
+<meta property="og:title" content="iroha mic の作り方 — 部品・データ・組み立て">
+<meta property="og:description" content="声で文字を入れるための専用マイクを自分で作る手順。部品、基板・ケース・ファームウェアのデータ、組み立てまで。">
+<meta property="og:image" content="https://tetsuakibaba.github.io/iroha/assets/img/ogp-mic.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="iroha mic。白い細長いケースに、声のキーと Enter のキーが並んでいる">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#fbfaf6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#11100e" media="(prefers-color-scheme: dark)">
+<link rel="icon" type="image/png" href="assets/img/favicon-64.png">
+<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Yuji+Syuku&family=Shippori+Mincho:wght@400;500;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="assets/css/site.css?v=20261229">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="./" aria-label="いろは（iroha） トップ">
+      <img src="assets/img/icon-512.png" alt="" width="30" height="30">
+      <span class="brand-en">IROHA</span>
+    </a>
+    <nav class="site-nav" aria-label="サイト内の移動">
+      <a class="nav-page" href="./">トップ</a>
+      <a class="nav-page" href="usage.html">使い方</a>
+      <a class="nav-page" href="mic.html">iroha mic</a>
+      <a class="nav-cta" href="./#download">ダウンロード</a>
+    </nav>
+  </div>
+</header>
+<!-- 書いてあることの正は iroha_device/README.md と iroha_device/hardware/README.md。配るファイルは
+     iroha_device/make-downloads.sh で docs/assets/mic/ に写す（作り直したら実行し、大きさの表示も直す）。
+     作者の 1 台で確かめていないことは、確かめていないと書く。配布している iroha が対応したら「作る前に」と「Mac とつなぐ」を直す -->
+<main class="narrow">
+  <div class="page-head">
+    <p class="eyebrow"><span>作り方</span><span class="eyebrow-en">BUILD YOUR OWN</span></p>
+    <h1>iroha mic の作り方</h1>
+    <p><a href="mic.html">iroha mic</a> を自分で作るための手順です。基板とケースはデータを業者に送って作ってもらい、届いた部品をはんだ付けして組み立てます。</p>
+    <ul class="toc">
+      <li><a href="#before">作る前に</a></li>
+      <li><a href="#parts">部品と道具</a></li>
+      <li><a href="#data">データ</a></li>
+      <li><a href="#order">基板とケースの注文</a></li>
+      <li><a href="#firmware">1. 書き込み</a></li>
+      <li><a href="#solder">2. はんだ付け</a></li>
+      <li><a href="#assemble">3. 組み立て</a></li>
+      <li><a href="#connect">4. Mac とつなぐ</a></li>
+      <li><a href="#check">確かめてほしいこと</a></li>
+      <li><a href="#trouble">うまくいかないとき</a></li>
+      <li><a href="#license">ライセンス</a></li>
+    </ul>
+  </div>
+
+  <section id="before" class="doc-section">
+    <h2>作る前に</h2>
+    <ul>
+      <li><b>配布している iroha（v0.21.1）は、まだ iroha mic に対応していません。</b>声で文字を入れるには、対応した版が出るのを待つか、開発中の版を<a href="https://github.com/TetsuakiBaba/iroha#ソースからのビルド">ソースからビルド</a>します。カーソルの移動・クリック・スクロールと Enter は、iroha がなくても使えます。</li>
+      <li><b>声で文字を入れるには macOS 26 以降の Mac が必要です。</b></li>
+      <li><b>試作の設計です。</b>作者が 1 台作って使っている段階で、ほかの人が作った例はまだありません。</li>
+      <li><b>はんだ付けが必要です。</b>細かいのは、XIAO（マイコンの小さな基板）の裏のパッドに線を 1 本付ける所です。</li>
+      <li><b>充電式の電池を扱います。</b>リチウムポリマー電池は、＋ と − をショートさせたり、傷つけたり、強く押したりすると、発熱や発火のおそれがあります。</li>
+      <li>製作は自分の責任で行ってください。作ったものの動作や安全は保証できません。</li>
+    </ul>
+  </section>
+
+  <section id="parts" class="doc-section">
+    <h2>部品と道具</h2>
+    <div class="table-wrap">
+      <table class="keys build-parts">
+        <thead><tr><th>部品</th><th>数</th><th>選び方</th></tr></thead>
+        <tbody>
+          <tr><td>基板</td><td>1</td><td><a href="#order">注文して作ります</a></td></tr>
+          <tr><td>ケース（上・下）</td><td>1 組</td><td><a href="#order">注文して作ります</a></td></tr>
+          <tr><td>Seeed Studio XIAO nRF52840 Sense</td><td>1</td><td>名前に <b>Sense</b> が付くもの。付かないものにはマイクとセンサーがありません。1 列 7 本のピンヘッダ 2 本も使います</td></tr>
+          <tr><td>キースイッチ<br>Kailh Choc v1</td><td>2</td><td>型番の例は CPG135001D01（赤）。押したまま話すので、軽いものが向きます。<b>v2 は基板に挿さりません</b></td></tr>
+          <tr><td>スイッチ用ソケット<br>Kailh CPG135001S30</td><td>2</td><td><b>Choc 用</b>のもの。MX 用は形が違います</td></tr>
+          <tr><td>キーキャップ<br>Choc v1 用・1U</td><td>2</td><td>17.5 × 16.5 mm。色を変えると、声と Enter を見分けられます</td></tr>
+          <tr><td>リチウムポリマー電池<br>3.7 V</td><td>1</td><td><b>保護回路付き</b>で、幅 20.5・長さ 31・厚さ 5.3 mm 以内。作者は EEMB の LP502030（250 mAh）を使いました。同じ「502030」でも店によって大きさが違います</td></tr>
+          <tr><td>なべ小ねじ M2 × 12 mm</td><td>3</td><td>頭の直径 4.0 mm 以下。皿頭は使えません</td></tr>
+          <tr><td>細い電線</td><td>少し</td><td>AWG 26〜28。XIAO と基板をつなぎます</td></tr>
+          <tr><td>両面テープ</td><td>少し</td><td>電池をケースに留めます</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p><b>道具:</b> はんだごてとはんだ、テスター、ニッパー、プラスドライバー、データも送れる USB-C のケーブル（差し込み側の樹脂の部分が 12 × 5.6 mm より小さいもの）。</p>
+    <h3>買える店の例</h3>
+    <p>2026 年 12 月に見たときの値段です。送料は含みません。</p>
+    <ul>
+      <li>秋月電子通商: <a href="https://akizukidenshi.com/catalog/g/g117342/">Seeed XIAO BLE Sense nRF52840</a>（3,120 円）。日本で電波を出すのに必要な技適の番号（211-220207）が商品ページに載っています。</li>
+      <li>遊舎工房: <a href="https://shop.yushakobo.jp/products/kailh-choc-v1-red">Kailh Choc V1 スイッチ 赤</a>（1 個 90 円から）、<a href="https://shop.yushakobo.jp/products/a01ps">Kailh のソケット</a>（「Choc ロープロファイル用」を選ぶ。10 個 187 円）、<a href="https://shop.yushakobo.jp/products/mbk-choc-low-profile-keycaps">MBK Choc キーキャップ</a>（165 円から）。</li>
+      <li>電池は Amazon など、ねじ・電線・両面テープはホームセンターなどで買えます。</li>
+    </ul>
+  </section>
+
+  <section id="data" class="doc-section">
+    <h2>データ</h2>
+    <div class="table-wrap">
+      <table class="keys build-files">
+        <thead><tr><th>使う所</th><th>ファイル</th></tr></thead>
+        <tbody>
+          <tr><td>基板の注文</td><td><a href="assets/mic/iroha-mic-gerber.zip" download>iroha-mic-gerber.zip</a>（35 KB）</td></tr>
+          <tr><td>ケースの注文</td><td>上: <a href="assets/mic/iroha-mic-top.stl" download>iroha-mic-top.stl</a>（3.4 MB）<br>下: <a href="assets/mic/iroha-mic-bottom.stl" download>iroha-mic-bottom.stl</a>（373 KB）</td></tr>
+          <tr><td>XIAO への書き込み</td><td><a href="assets/mic/iroha-mic.uf2" download>iroha-mic.uf2</a>（544 KB）</td></tr>
+          <tr><td>設計を変えるとき</td><td>基板（KiCad 10）: <a href="assets/mic/iroha-mic.kicad_pcb" download>iroha-mic.kicad_pcb</a>（143 KB）<br>ケース（STEP）: <a href="assets/mic/iroha-mic-top.step" download>iroha-mic-top.step</a>（840 KB）、<a href="assets/mic/iroha-mic-bottom.step" download>iroha-mic-bottom.step</a>（281 KB）</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>基板とケースを作るプログラムと、ファームウェア（XIAO に書き込むプログラム）のソースは、<a href="https://github.com/TetsuakiBaba/iroha/tree/main/iroha_device">GitHub の iroha_device</a> にあります。</p>
+  </section>
+
+  <section id="order" class="doc-section">
+    <h2>基板とケースの注文</h2>
+    <p>作者は、基板を <a href="https://jlcpcb.com/">JLCPCB</a>、ケースを同じ系列の <a href="https://jlc3dp.com/">JLC3DP</a> に頼みました。ほかの業者でも作れるはずです。</p>
+    <h3>基板</h3>
+    <p><code>iroha-mic-gerber.zip</code> を、展開せずにそのまま送ります。</p>
+    <dl class="req">
+      <dt>層の数</dt><dd>2</dd>
+      <dt>大きさ</dt><dd>30 × 88 mm（ファイルから読み取られます）</dd>
+      <dt>厚さ</dt><dd><b>1.6 mm</b>（ケースがこの厚さに合わせてあります）</dd>
+      <dt>色・表面処理</dt><dd>どれでも使えます</dd>
+      <dt>枚数</dt><dd>最少の枚数で足ります。作者のときは 5 枚で 2.10 ドル（送料別）</dd>
+    </dl>
+    <h3>ケース</h3>
+    <p>上と下の STL を 1 個ずつ注文します。</p>
+    <dl class="req">
+      <dt>材料</dt><dd><b>白いナイロン</b>（SLS、3301PA Nylon）。ランプは上面の薄い所を透かして光るので、黒や灰色では見えません</dd>
+      <dt>値段</dt><dd>前の形のときは上が 5.14 ドル、下が 3.02 ドル（送料別）</dd>
+      <dt>できあがり</dt><dd>幅 34 × 長さ 92 × 厚さ 約 20 mm</dd>
+    </dl>
+    <ul>
+      <li><b>「0.8 mm の薄い壁がある」と確認が来ることがあります。</b>作者のときは、前の形の下のケースで来ました。そのまま作ってもらい、組み立てられました。今の設計でいちばん薄いのは 1.0 mm で、電池を囲う低い壁、ランプの真上、マイクの周りの壁です。</li>
+      <li><b>ケースは新しい形で、まだ印刷して確かめていません。</b>作者の 1 台は前の形を手で削って合わせたものです。きつい所はやすりで少し削ってください。組み立てたら、<a href="#check">確かめてほしいこと</a>も見てください。</li>
+    </ul>
+  </section>
+
+  <section id="firmware" class="doc-section">
+    <h2>1. XIAO に書き込む</h2>
+    <p>はんだ付けの前に書き込みます。ケースに入れるとリセットのボタンを押せなくなるためです。</p>
+    <ol class="steps">
+      <li><b>XIAO を USB-C のケーブルで Mac につなぎます。</b></li>
+      <li><b>リセットのボタンを素早く 2 回押します。</b><br>USB-C の口の横にある小さなボタンです。Mac に「XIAO-SENSE」というドライブが出ます。</li>
+      <li><b><code>iroha-mic.uf2</code> をそのドライブに入れます。</b><br>書き込みが終わるとドライブは自動で消えます。「ディスクの不正な取り出し」と出ても問題ありません。</li>
+      <li><b>ランプが白く点滅することを確かめます。</b><br>まだ Mac とつながっていない、という表示です。30 秒ほどで消えます。もう一度点滅させるには、リセットのボタンを 1 回押します。</li>
+    </ol>
+    <p>リセットのボタンが付いていない XIAO もあります（作者の 1 台がそうでした）。その場合は、裏の中央にある 4 つの端子のうち GND と RST を、ピンセットで素早く 2 回つなぎます。</p>
+    <p>ここで先に <a href="#connect">Mac とつないで</a>、本体を傾けるとカーソルが動くことまで見ておくと、XIAO が正しく動いていることをはんだ付けの前に確かめられます。終わったら USB のケーブルを抜きます。</p>
+  </section>
+
+  <section id="solder" class="doc-section">
+    <h2>2. はんだ付けする</h2>
+    <p>付ける順番が大切です。後の部品を付けると、前の部品の場所にこてが届かなくなります。</p>
+    <div class="pcb-maps">
+      <figure><svg class="pcb-map" viewBox="-22 -2 74 92" role="img" aria-label="基板の表の図。上の端に USB-C の口を向けて XIAO を載せ、その下に声と Enter のスイッチ、下の端に電池の端子がある。表から見ると電池の−が左、＋が右"><rect class="pb-board" x="0" y="0" width="30" height="88" rx="2"/><rect class="pb-xiao" x="6.1" y="1.55" width="17.8" height="21" rx="1.6"/><rect class="pb-usb" x="10.5" y="0" width="9" height="7.4" rx="1"/><rect class="pb-usb" x="18.25" y="19.35" width="2.6" height="3.4" rx="0.3"/><rect class="pb-led" x="19.9" y="3.55" width="1.6" height="1.6" rx="0.3"/><circle class="pb-pad" cx="7.38" cy="4.43" r="0.8"/><circle class="pb-pad" cx="7.38" cy="6.97" r="0.8"/><circle class="pb-pad" cx="7.38" cy="9.51" r="0.8"/><circle class="pb-pad" cx="7.38" cy="12.05" r="0.8"/><circle class="pb-pad" cx="7.38" cy="14.59" r="0.8"/><circle class="pb-pad" cx="7.38" cy="17.13" r="0.8"/><circle class="pb-pad" cx="7.38" cy="19.67" r="0.8"/><circle class="pb-pad" cx="22.62" cy="19.67" r="0.8"/><circle class="pb-pad" cx="22.62" cy="17.13" r="0.8"/><circle class="pb-pad" cx="22.62" cy="14.59" r="0.8"/><circle class="pb-pad" cx="22.62" cy="12.05" r="0.8"/><circle class="pb-pad" cx="22.62" cy="9.51" r="0.8"/><circle class="pb-pad" cx="22.62" cy="6.97" r="0.8"/><circle class="pb-pad" cx="22.62" cy="4.43" r="0.8"/><circle class="pb-hidden" cx="10.6" cy="11.76" r="0.9"/><circle class="pb-hole" cx="15" cy="30" r="1.1"/><circle class="pb-hole" cx="5" cy="84" r="1.1"/><circle class="pb-hole" cx="25" cy="84" r="1.1"/><rect class="pb-switch" x="7.5" y="37.5" width="15" height="15" rx="0.6"/><circle class="pb-hole" cx="15" cy="39.05" r="1.5"/><circle class="pb-hole" cx="20" cy="41.25" r="1.5"/><circle class="pb-hole" cx="15" cy="45" r="1.7"/><circle class="pb-hole" cx="9.5" cy="45" r="0.95"/><circle class="pb-hole" cx="20.5" cy="45" r="0.95"/><rect class="pb-switch" x="7.5" y="62.5" width="15" height="15" rx="0.6"/><circle class="pb-hole" cx="15" cy="64.05" r="1.5"/><circle class="pb-hole" cx="20" cy="66.25" r="1.5"/><circle class="pb-hole" cx="15" cy="70" r="1.7"/><circle class="pb-hole" cx="9.5" cy="70" r="0.95"/><circle class="pb-hole" cx="20.5" cy="70" r="0.95"/><rect class="pb-pad pb-minus" x="13.15" y="83.15" width="1.7" height="1.7"/><circle class="pb-hot" cx="16" cy="84" r="0.85"/><path class="pb-line" d="M18.5 1.5L31.5 1.5"/><text text-anchor="start" x="32.3" y="2.5">USB-C の口</text><path class="pb-line" d="M20.7 4.35L31.5 8.5"/><text text-anchor="start" x="32.3" y="9.5">ランプ</text><path class="pb-line" d="M19.55 21.05L31.5 22"/><text text-anchor="start" x="32.3" y="23">マイク</text><path class="pb-line" d="M6.4 12L-1.5 12"/><text text-anchor="end" x="-2.3" y="11.05">XIAO</text><text text-anchor="end" x="-2.3" y="14.95">部品が上</text><path class="pb-line" d="M8 45L-1.5 45"/><text text-anchor="end" x="-2.3" y="44.05">声の</text><text text-anchor="end" x="-2.3" y="47.95">スイッチ</text><path class="pb-line" d="M8 70L-1.5 70"/><text text-anchor="end" x="-2.3" y="69.05">Enter の</text><text text-anchor="end" x="-2.3" y="72.95">スイッチ</text><path class="pb-line" d="M14 84L-1.5 82"/><text text-anchor="end" x="-2.3" y="81.05">電池の −</text><text text-anchor="end" x="-2.3" y="84.95">四角</text><path class="pb-line" d="M16 84L31.5 82"/><text text-anchor="start" x="32.3" y="81.05">電池の ＋</text><text text-anchor="start" x="32.3" y="84.95">丸</text><path class="pb-line" d="M15 30L31.5 33"/><text text-anchor="start" x="32.3" y="32.05">ねじの穴</text><text text-anchor="start" x="32.3" y="35.95">（3 か所）</text></svg><figcaption>表（XIAO とスイッチの面）</figcaption></figure>
+      <figure><svg class="pcb-map" viewBox="-22 -2 74 92" role="img" aria-label="基板の裏の図。上にピンヘッダのはんだ付けの穴と BAT+ の線の穴、その下に声と Enter のソケット、下の端に電池の端子がある。裏から見ると電池の＋が左、−が右"><rect class="pb-board" x="0" y="0" width="30" height="88" rx="2"/><rect class="pb-batt" x="4.75" y="39.5" width="20.5" height="31" rx="1"/><circle class="pb-pad" cx="22.62" cy="4.43" r="0.8"/><circle class="pb-pad" cx="22.62" cy="6.97" r="0.8"/><circle class="pb-pad" cx="22.62" cy="9.51" r="0.8"/><circle class="pb-pad" cx="22.62" cy="12.05" r="0.8"/><circle class="pb-pad" cx="22.62" cy="14.59" r="0.8"/><circle class="pb-pad" cx="22.62" cy="17.13" r="0.8"/><circle class="pb-pad" cx="22.62" cy="19.67" r="0.8"/><circle class="pb-pad" cx="7.38" cy="19.67" r="0.8"/><circle class="pb-pad" cx="7.38" cy="17.13" r="0.8"/><circle class="pb-pad" cx="7.38" cy="14.59" r="0.8"/><circle class="pb-pad" cx="7.38" cy="12.05" r="0.8"/><circle class="pb-pad" cx="7.38" cy="9.51" r="0.8"/><circle class="pb-pad" cx="7.38" cy="6.97" r="0.8"/><circle class="pb-pad" cx="7.38" cy="4.43" r="0.8"/><circle class="pb-hot" cx="19.4" cy="11.76" r="0.9"/><circle class="pb-hole" cx="15" cy="30" r="1.1"/><circle class="pb-hole" cx="25" cy="84" r="1.1"/><circle class="pb-hole" cx="5" cy="84" r="1.1"/><path class="pb-socket" d="M17.2 36.6L13.1 36.6L11.6 38.8L7.8 38.8L7.8 43.6L12.4 43.6L14 41.4L17.2 41.4z"/><rect class="pb-pad" x="17.17" y="37.75" width="2.2" height="2.6"/><rect class="pb-pad" x="5.63" y="39.95" width="2.2" height="2.6"/><circle class="pb-hole" cx="15" cy="39.05" r="1.5"/><circle class="pb-hole" cx="10" cy="41.25" r="1.5"/><circle class="pb-hole" cx="15" cy="45" r="1.7"/><circle class="pb-hole" cx="20.5" cy="45" r="0.95"/><circle class="pb-hole" cx="9.5" cy="45" r="0.95"/><path class="pb-socket" d="M17.2 61.6L13.1 61.6L11.6 63.8L7.8 63.8L7.8 68.6L12.4 68.6L14 66.4L17.2 66.4z"/><rect class="pb-pad" x="17.17" y="62.75" width="2.2" height="2.6"/><rect class="pb-pad" x="5.63" y="64.95" width="2.2" height="2.6"/><circle class="pb-hole" cx="15" cy="64.05" r="1.5"/><circle class="pb-hole" cx="10" cy="66.25" r="1.5"/><circle class="pb-hole" cx="15" cy="70" r="1.7"/><circle class="pb-hole" cx="20.5" cy="70" r="0.95"/><circle class="pb-hole" cx="9.5" cy="70" r="0.95"/><rect class="pb-pad pb-minus" x="15.15" y="83.15" width="1.7" height="1.7"/><circle class="pb-hot" cx="14" cy="84" r="0.85"/><path class="pb-line" d="M22.62 9.51L31.5 9"/><text text-anchor="start" x="32.3" y="8.05">ピンヘッダ</text><text text-anchor="start" x="32.3" y="11.95">7 本 × 2</text><path class="pb-line" d="M19.4 11.76L31.5 21"/><text text-anchor="start" x="32.3" y="20.05">BAT+ の</text><text text-anchor="start" x="32.3" y="23.95">線の穴</text><path class="pb-line" d="M11.6 40.5L-1.5 40.5"/><text text-anchor="end" x="-2.3" y="39.55">声の</text><text text-anchor="end" x="-2.3" y="43.45">ソケット</text><path class="pb-line" d="M11.6 65.5L-1.5 65.5"/><text text-anchor="end" x="-2.3" y="64.55">Enter の</text><text text-anchor="end" x="-2.3" y="68.45">ソケット</text><path class="pb-line" d="M5.2 54L-1.5 54"/><text text-anchor="end" x="-2.3" y="53.05">電池の</text><text text-anchor="end" x="-2.3" y="56.95">位置</text><path class="pb-line" d="M16 84L31.5 82"/><text text-anchor="start" x="32.3" y="81.05">電池の −</text><text text-anchor="start" x="32.3" y="84.95">四角</text><path class="pb-line" d="M14 84L-1.5 82"/><text text-anchor="end" x="-2.3" y="81.05">電池の ＋</text><text text-anchor="end" x="-2.3" y="84.95">丸</text></svg><figcaption>裏（ソケットと電池の面）。左右が表と逆になります</figcaption></figure>
+    </div>
+    <ol class="steps">
+      <li><b>ソケット 2 つを、基板の裏に付けます。</b><br>ソケットの丸い筒 2 つを基板の穴に入れ、両端の金具をはんだ付けします。筒の中にはんだを入れないでください。すぐ下に電池が来るので、はんだは薄く平らにします。</li>
+      <li><b>XIAO の裏の「BAT+」のパッドに、短い線を付けます。</b><br>電池の ＋ を XIAO につなぐ線です。ピンヘッダを付けたあとでは、こてが入りません。隣のパッドとつながっていないかを、テスターで確かめます。</li>
+      <li><b>XIAO を基板の表に載せて、ピンヘッダで付けます。</b><br>USB-C の口を基板の上の端にそろえ、BAT+ の線を基板の穴に通しながら載せます。<b>ピンヘッダは短い側を XIAO、長い側を基板に通します。</b>逆にすると、ピンがケースの天井に当たります。
+        <figure class="pcb-side-figure"><svg class="pcb-side" viewBox="0 0 400 160" role="img" aria-label="XIAO を載せた所を USB-C の側から見た図。ピンヘッダの短い側が XIAO、長い側が基板に通り、BAT+ の線は XIAO の裏から基板の穴を通って下に出る"><rect class="pb-board" x="50" y="90" width="300" height="16"/><rect class="pb-xiao" x="111" y="53" width="178" height="12"/><rect class="pb-usb" x="155" y="20" width="90" height="33" rx="10"/><rect class="sd-plastic" x="111.3" y="65" width="25" height="25"/><rect class="sd-pin" x="120.6" y="41" width="6.4" height="109"/><rect class="sd-plastic" x="263.7" y="65" width="25" height="25"/><rect class="sd-pin" x="273" y="41" width="6.4" height="109"/><path class="sd-wire" d="M244 65V116"/><text text-anchor="start" x="292" y="24">ピンの短い側</text><path class="pb-line" d="M279 43L290 26"/><text text-anchor="start" x="292" y="150">ピンの長い側</text><path class="pb-line" d="M279 140L290 146"/><text text-anchor="start" x="300" y="72">樹脂の部分</text><path class="pb-line" d="M289 76L298 69"/><text text-anchor="end" x="144" y="38">USB-C</text><text text-anchor="end" x="104" y="60">XIAO</text><text text-anchor="end" x="44" y="102">基板</text><text text-anchor="end" x="236" y="126">BAT+ の線</text></svg><figcaption>USB-C の側から見た図</figcaption></figure></li>
+      <li><b>BAT+ の線を、基板の裏ではんだ付けします。</b><br>余った線は切ります。</li>
+      <li><b>電池の線の ＋ と − を、テスターで確かめます。</b><br>線の色は店によって逆のことがあります。<b>逆につなぐと、XIAO が壊れるおそれがあります。</b></li>
+      <li><b>電池の線を基板の裏から通し、表ではんだ付けします。</b><br><b>四角のパッドが −、丸いパッドが ＋</b> です。基板の表にも「−」「＋」の印があります。2 本の線の先が触れないように、1 本ずつ作業します。つないだ時点で電源が入り、ランプが白く点滅します。</li>
+    </ol>
+  </section>
+
+  <section id="assemble" class="doc-section">
+    <h2>3. 組み立てる</h2>
+    <ol class="steps">
+      <li><b>電池を壁の内側に置いてみます。</b><br>下のケースには、電池を囲う低い壁があります。内側は幅 21.5・長さ 32 mm です。電池の線が、壁の切れ目（USB-C と反対の側）に来る向きにします。きついときは押し込まず、壁を削ってから入れます。</li>
+      <li><b>電池を両面テープで留め、基板を載せます。</b><br>電池の線は、壁の切れ目から出します。線や電池を基板で挟まないようにします。</li>
+      <li><b>スイッチ 2 つを、基板の表から挿します。</b><br>足の向きを基板の穴に合わせ、底が基板に当たるまでまっすぐ押します。固いときは、足が曲がっていないかを見ます。</li>
+      <li><b>上のケースを、上からかぶせます。</b><br>スイッチより先にかぶせることはできません。下のケースは底の蓋で、上のケースの壁が底まで包みます。先に、基板のねじの穴と下のケースの柱の穴をそろえておきます。机に置くと上のケースの下端が 0.4 mm ほど浮くのは、設計どおりです。</li>
+      <li><b>下から M2 のねじ 3 本で締めます。</b><br>ナイロンにねじ山を切りながら入るので、少し固めです。締めすぎないようにします。</li>
+      <li><b>キーキャップを付けます。</b><br>USB-C に近いほうが声、遠いほうが Enter です。</li>
+    </ol>
+  </section>
+
+  <section id="connect" class="doc-section">
+    <h2>4. Mac とつなぐ</h2>
+    <ol class="steps">
+      <li><b>Mac の「システム設定」→「Bluetooth」を開き、「iroha mic」を接続します。</b><br>一覧に出ないときは、どちらかのキーを押してランプを白く点滅させます。つながると緑になります（充電中は橙）。</li>
+      <li><b>数秒間、机に置きます。</b><br>止まっている間に、センサーのずれを自動で測ります。</li>
+      <li><b>カーソルとキーを確かめます。</b><br>USB の口の側を画面に向けて動かすとカーソルが動き、声のキーを素早く押すとクリックになります。</li>
+    </ol>
+    <h3>iroha で声を入れる設定</h3>
+    <p>iroha mic に対応した iroha が必要です（<a href="#before">作る前に</a>）。</p>
+    <ol class="steps">
+      <li><b>設定 &gt; 情報 の「開発者モード」を ON にします。</b></li>
+      <li><b>設定 &gt; 入力 の「専用デバイス」で、「専用デバイスを使う」を ON にします。</b><br>Bluetooth の許可を求められたら、許可します。「iroha mic につながっています」と出れば準備ができています。</li>
+      <li><b>同じ画面の「「こえ」モード」を ON にします。</b></li>
+      <li><b>入力ソースを iroha にして、声のキーを押しながら話します。</b><br>押している間はランプが赤くなり、離すと文字が入ります。</li>
+    </ol>
+    <p>使い方とランプの色は、<a href="mic.html#how">iroha mic の紹介</a>にあります。ほかのアプリのマイクとして使うときは、「専用デバイス」の「ほかのアプリのマイクとしても使う」を ON にします。</p>
+  </section>
+
+  <section id="check" class="doc-section">
+    <h2>確かめてほしいこと</h2>
+    <p>新しい形のケースで、印刷してみないと分からない所です。結果を <a href="https://github.com/TetsuakiBaba/iroha/issues">GitHub の Issues</a> などで知らせてもらえると、設計を直せます。</p>
+    <div class="table-wrap">
+      <table class="keys build-check">
+        <thead><tr><th>所</th><th>見ること</th><th>よくないとき</th></tr></thead>
+        <tbody>
+          <tr><td>ランプ</td><td>明るい部屋でも光が見えるか。赤・緑・橙・白を見分けられるか</td><td>ケースを外し、内側の丸いくぼみの中心に、2.2 mm の穴を上面まで開けます</td></tr>
+          <tr><td>キー</td><td>斜めに押しても、穴の縁に擦れずに戻るか（すき間は 0.5 mm）</td><td>擦れる所をやすりで削ります</td></tr>
+          <tr><td>スイッチ</td><td>上のケースをかぶせたとき、スイッチが引っかからずに穴を通るか</td><td>中の板の四角い穴を、やすりで少し広げます</td></tr>
+          <tr><td>上下のケース</td><td>力を入れずに奥まで重なるか。ぐらつかないか（すき間は 0.3 mm）</td><td>きついときは、下のケースの壁の外側を削ります</td></tr>
+          <tr><td>電池</td><td>壁の内側に、押し込まずに入るか</td><td>壁を削ります。電池は曲げたり押したりしません</td></tr>
+          <tr><td>声</td><td>口から 10〜20 cm で話して、正しく文字になるか。音がこもらないか</td><td>マイクの穴に白い粉が残っていれば、取り除きます</td></tr>
+          <tr><td>USB-C</td><td>手持ちのケーブルが奥まで入り、充電できるか</td><td>差し込み側の樹脂が細いケーブルを使います</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="trouble" class="doc-section">
+    <h2>うまくいかないとき</h2>
+    <div class="faq">
+      <details><summary>電池だけにするとランプが点かない</summary><p>USB-C をつないで少し充電してみます。保護回路が働いていると、充電するまで電気が出ないことがあります。それでも USB-C をつないだときしか点かないなら、BAT+ の線のはんだ付けと、電池の ＋ と − を見直します。</p></details>
+      <details><summary>ランプの光が弱くて見えない</summary><p>ランプに穴はなく、上面の薄い所を透かして光ります。明るい所で見えないときは、内側の丸いくぼみの中心に 2.2 mm の穴を開けると、直接見えるようになります。</p></details>
+      <details><summary>Bluetooth でつながらない、つなぎ直せない</summary><p>Mac の Bluetooth の一覧に「iroha mic」が残っていれば削除します。次に、iroha mic の 2 つのキーを同時に 5 秒押し続けます。ランプが白く 1 秒点くと、前の登録が消えています。もう一度 Mac から接続してください。一時的に切るだけなら、Mac では「削除」ではなく「接続解除」を選びます。</p></details>
+      <details><summary>キーを押しても反応しない</summary><p>スイッチの足が曲がってソケットに入っていないことがあります。スイッチを抜いて足を見ます。足がまっすぐなら、ソケットの両端の金具のはんだ付けを見直します。</p></details>
+      <details><summary>つながっているのに声が入らない</summary><p>入力ソースが iroha になっているか、「専用デバイスを使う」と「こえ」モードが両方 ON かを確かめます。ほかのアプリが仮想マイク「iroha mic」で録音している間は、文字の入力に声が入りません。</p></details>
+      <details><summary>カーソルが勝手に動く</summary><p>机に置いて、数秒間動かさずに待ちます。センサーのずれを測り直します。</p></details>
+      <details><summary>接続がときどき切れる</summary><p>作者の 1 台でも起きていて、原因はまだ分かっていません。2 秒ほどで自動でつながり直しますが、声が使えるまでに 8 秒ほどかかることがあります。</p></details>
+      <details><summary>しばらく使わなかったら反応しない</summary><p>Mac とつながっていない状態が 15 分続くと、電源が切れる作りです。声のキーを 1 回押して起動し、ランプが緑になってから話します。</p></details>
+      <details><summary>ファームウェアを新しくしたい</summary><p>底のねじ 3 本を外して上のケースを外し、<a href="#firmware">最初の書き込み</a>と同じ手順で新しい <code>iroha-mic.uf2</code> を入れます。Mac との登録は残ります。</p></details>
+    </div>
+    <p style="margin-top:24px">作っていて分からないことや、手順の間違いは <a href="https://github.com/TetsuakiBaba/iroha/issues">GitHub の Issues</a> で知らせてください。</p>
+  </section>
+
+  <section id="license" class="doc-section" style="padding-bottom:56px">
+    <h2>ライセンス</h2>
+    <ul>
+      <li><b>ケースのデータと、ファームウェアの iroha mic の部分:</b> <a href="https://github.com/TetsuakiBaba/iroha/blob/main/LICENSE">MIT License</a>。© 2026 Tetsuaki Baba</li>
+      <li><b>基板のデータ:</b> <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.ja">CC BY-SA 4.0</a>。© 2026 Tetsuaki Baba。Seeed Studio の <a href="https://github.com/Seeed-Studio/OPL_Kicad_Library">OPL_Kicad_Library</a>（CC BY-SA 4.0）の XIAO nRF52840 の部品データを、穴の大きさなどを変えて使っています。</li>
+      <li><b>ファームウェアに入っているほかのソフトウェア:</b> <a href="https://zmk.dev/">ZMK Firmware</a>・Zephyr など。条文は <a href="assets/mic/iroha-mic-firmware-licenses.txt">ライセンスの一覧</a>にあります。</li>
+    </ul>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <a class="brand" href="./" aria-label="いろは（iroha） トップ"><img src="assets/img/icon-512.png" alt="" width="26" height="26"><span>ろは</span></a>
+    <nav aria-label="フッター">
+      <a href="./">トップ</a>
+      <a href="usage.html">使い方</a>
+      <a href="https://github.com/TetsuakiBaba/iroha/releases">更新履歴</a>
+      <a href="https://github.com/TetsuakiBaba/iroha/issues">不具合・要望</a>
+      <a href="https://github.com/TetsuakiBaba/iroha">GitHub</a>
+    </nav>
+    <p class="copy">© 2026 Tetsuaki Baba</p>
+  </div>
+</footer>
+<script src="assets/js/site.js?v=20261226"></script>
+</body>
+</html>

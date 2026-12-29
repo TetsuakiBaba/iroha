@@ -106,6 +106,7 @@ cd macos && swift build --build-system native && swift test --build-system nativ
 | 学習データを作る | `dataset/iroha-typo-normalizer/`（コードは `dataset/iroha-typo-normalizer/src/iroha/`、`python -m iroha …`。作ったデータは `dataset/iroha-typo-normalizer/data/` で追跡外） | コードだけ追跡 |
 | 学習 | `training/`（直下がかな漢字変換モデル、`typo-normalizer/` が打ち間違いの訂正） | 追跡外 |
 | アプリに入れない検証 | `experiments/`（`reranker/`・`jev/`） | 追跡外 |
+| 専用デバイス | `iroha_device/`（iroha mic・iroha key のファームウェア・基板・ケース・記録。録音した声・認識の結果・ログ・他者の部品データは追跡外） | 追跡 |
 | 外部依存 | `vendor/`（llama.cpp・辞書データ）・`patches/` | パッチだけ追跡 |
 | 非公開の文書 | `grants/`・`論文/` | 追跡外。**触らない** |
 
@@ -432,8 +433,8 @@ cd macos && swift build --build-system native && swift test --build-system nativ
     切り替えた直後は受け持ちが「始める → 外れる → 始める」と動くことがある（間は 1ms ほど）ので、切り替えから 1 秒の間に
     入れ先が外れても録音を捨てず、次に受け持ったコントローラを入れ先にする（捨てると最初の 1 回が入らなかった）。
     受け持つコントローラが現れなければ認識結果を小窓に出すだけ（貼り付けはしない）
-  ・いろはの専用デバイス（試作の iroha mic（マイクとボタン）と iroha key（キーボード）。記録は `experiments/keyboard/README.md`、
-    リポジトリ外）のマイクも使える（設定 > 入力 > 専用デバイス「専用デバイスを使う」、`IrohaDeviceSettings`、開発者モードの節・既定OFF・
+  ・いろはの専用デバイス（試作の iroha mic（マイクとボタン）と iroha key（キーボード）。記録・ファームウェア・基板・ケースは
+    `iroha_device/`）のマイクも使える（設定 > 入力 > 専用デバイス「専用デバイスを使う」、`IrohaDeviceSettings`、開発者モードの節・既定OFF・
     同期しない。2026-12-18）。接続はこの設定だけで決まり、届いた声を文字にするのは「こえ」モードが ON のときだけ（「こえ」モードの節には置かない。
     iroha key の設定もこの節に足す）。**2 つはファームウェア・通知・命令の並びが同じ**で、違うのは機器の名前と、機器の情報（…952f）が返す種類だけ
     （ビルドの設定で決める）。いろはは種類を表示に使うだけで扱いは変えない。同時に使うことは考えていない（先につながった 1 台）。
@@ -442,7 +443,18 @@ cd macos && swift build --build-system native && swift test --build-system nativ
     キーボードが決めるので、録音を始める・止める命令は送らない。設定が OFF の間は Bluetooth に触れない。**Bluetooth の許可の
     ダイアログは `CBCentralManager` を作った時点で出る**ので、許可が無いうちは設定画面の操作でだけ作る。声のキーは F13 も送ってくるので、
     つながっている間は `handleKey` の先頭で受けて捨てる（通すと「押している間に他のキーが来た」として録音を捨てる）。
-    iroha が入力を受け持っていないときに届いた音声は捨てる。通知の並びを変えるときはファームウェアと両方を合わせる
+    つながっている間は入力メニューに電池残量を出す（`batteryMenuText`。標準の電池のサービス 0x180F から読む。2026-12-25）。
+    iroha が入力を受け持っていないときに届いた音声は捨てる。通知の並びを変えるときはファームウェアと両方を合わせる。
+    iroha mic の Enter のキーを押したまま動かしたときのスクロールも同じ通知で届き、`IrohaDeviceScroller` がピクセル単位のイベントにして出す
+    （要アクセシビリティ。出せなければ機器が HID の目盛りで回す。量と慣性の計算は IrohaCore の `IrohaDeviceScroll`。2026-12-27）
+  ・専用デバイスの声は、いろはの仮想マイク「iroha mic」でほかのアプリにも流せる（`IrohaVirtualMic`、設定 > 入力 > 専用デバイス
+    「ほかのアプリのマイクとしても使う」、開発者モードの節・既定OFF・同期しない。2026-12-28）。中身はオーディオ用プラグイン
+    `macos/driver/IrohaMic/`（AudioServerPlugIn、C）で、設定画面から /Library/Audio/Plug-Ins/HAL に入れる（管理者のパスワードと
+    coreaudiod の再起動が要る）。プラグインを直したら `./macos/scripts/build-mic-driver.sh --test` を通し、Info.plist の
+    `CFBundleVersion` を上げる（設定画面が「更新」を出す）。いろははオーディオの仕組み（Core Audio）に main thread で問い合わせない。
+    どれかのアプリがそのマイクで録音している間は、声を「こえ」モードには入れない。
+    設定を OFF にしても自動では消さない（管理者のパスワードと音の途切れがあるので、OFF にしたときに尋ねる）。**入っている間は、
+    専用デバイスの設定や開発者モードが OFF でも「取り除く…」を設定画面に出す**。iroha のアンインストールでは、アプリを消す前に取り除く
   ・`SpeechTranscriber` の途中結果は `.fastResults` を付けないと発話中に届かない（`.volatileResults` だけでは入力を締めた
     あとにまとめて届く。2026-11-10、`iroha-cli voice --stream` で再現）
   ・`SpeechTranscriber` は英字・数字の前に空白を入れ、句点・疑問符は文が終わったと見たときだけ付ける。

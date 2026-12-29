@@ -1,0 +1,37 @@
+config IROHA_PROBE
+    bool "いろは専用キーボードの検証用の GATT サービス（音声・操作・状態）"
+    default y if SHIELD_IROHA_PROBE || SHIELD_IROHA_MIC
+    depends on ZMK_BLE
+    select NRFX_PDM0
+
+if IROHA_PROBE
+
+choice IROHA_DEVICE_KIND
+    prompt "機器の種類（名前と、受け側に返す種類だけが変わる）"
+    default IROHA_MIC
+
+config IROHA_MIC
+    bool "iroha mic"
+
+config IROHA_KEY
+    bool "iroha key"
+
+endchoice
+
+config IROHA_PROBE_IN_FLIGHT
+    int "同時に送信待ちにする音声パケットの上限（少ないほどキー入力が割り込みやすい）"
+    default 3
+
+config IROHA_PROBE_QUEUE
+    int "送る前に貯められる音声パケットの数（1 つ 20ms）"
+    default 50
+
+config IROHA_POINTER
+    bool "本体の向きでマウスのポインタを動かす（iroha_pointer.c）"
+    depends on ZMK_POINTING && I2C && SETTINGS
+
+config IROHA_POINTER_LOG
+    bool "センサーの値を 0.1 秒ごとにログに出す（調整用）"
+    depends on IROHA_POINTER
+
+endif

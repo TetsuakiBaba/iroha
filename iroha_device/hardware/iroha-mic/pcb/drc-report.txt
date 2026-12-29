@@ -1,0 +1,37 @@
+** Drc report for iroha-mic.kicad_pcb **
+** Created on 2026-12-18T17:28:46 **
+** Report includes: Errors, Warnings, Exclusions **
+
+** Found 5 DRC violations **
+[pth_inside_courtyard]: PTH inside courtyard
+    Local override; error
+    @(110.6000 mm, 111.7600 mm): PTHパッド 1 [VBAT] (TP1)
+    @(115.0000 mm, 112.0500 mm): フットプリント U1
+[silk_edge_clearance]: Silkscreen clipped by board edge
+    Rule: 基板の設定のシルクスクリーンの制約; warning
+    @(102.0000 mm, 100.0000 mm): セグメント (Edge.Cuts 上)
+    @(111.0087 mm, 99.9990 mm): セグメント of U1 、F.Silkscreen 上
+[silk_edge_clearance]: Silkscreen clipped by board edge
+    Rule: 基板の設定のシルクスクリーンの制約; warning
+    @(102.0000 mm, 100.0000 mm): セグメント (Edge.Cuts 上)
+    @(111.0087 mm, 100.4990 mm): 円弧 of U1 、F.Silkscreen 上
+[silk_edge_clearance]: Silkscreen clipped by board edge
+    Rule: 基板の設定のシルクスクリーンの制約; warning
+    @(102.0000 mm, 100.0000 mm): セグメント (Edge.Cuts 上)
+    @(119.0039 mm, 100.4991 mm): 円弧 of U1 、F.Silkscreen 上
+[text_height]: 文字の高さが許容範囲外 (基板の設定のシルク印刷のテキスト高の制約 最小高さ 0.8000 mm; 現状 0.6350 mm)
+    Rule: 基板の設定のシルク印刷のテキスト高の制約; warning
+    @(104.7250 mm, 112.0750 mm): U1のリファレンスフィールド
+
+** Found 0 unconnected pads **
+
+** Found 0 Footprint errors **
+
+** Ignored checks **
+    - Footprint has no courtyard defined
+    - Track endpoint not centered on via
+    - Tuning profile track geometries
+    - Footprint doesn't match symbol's footprint filters
+    - Footprint component type doesn't match footprint pads
+
+** End of Report **

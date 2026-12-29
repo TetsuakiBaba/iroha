@@ -830,6 +830,94 @@
     io.observe(root);
   }
 
+  // ---------- iroha mic の紹介（mic.html） ----------
+  // 「こえ」モードの実演と同じ出力（KOE_SAMPLE の話している間の表示と、離したあとの変換）を、上面の図のランプ・キーと合わせて流す。
+  // ランプは実機と同じ: 聞いている間は赤、離したあとと Enter のあとはしばらく緑、そのあと消える
+  const MIC_STATUS = {
+    idle: "声のキーを押しながら話します。",
+    speaking: "押している間だけ聞きます。ランプが赤く点き、話した内容が見えます。",
+    released: "キーを離すと、iroha の変換で入力中の文字として入ります。",
+    committed: "Enter のキーで確定します。",
+  };
+
+  function runMic() {
+    const root = document.getElementById("mic-demo");
+    const device = document.getElementById("mic-device");
+    if (!root || !device) return;
+    const v = demoView(root);
+    const status = document.getElementById("mic-status");
+    const voice = device.querySelector(".md-voice");
+    const enter = device.querySelector(".md-enter");
+    const result = KOE_SAMPLE.start.map(([t]) => t).join("");
+    const led = (color) => { device.dataset.led = color; };
+
+    function reset() {
+      v.done.textContent = "";
+      v.composing.textContent = "";
+      v.setKey("");
+      v.popup.classList.remove("show");
+      voice.classList.remove("down");
+      enter.classList.remove("down");
+      led("");
+      status.textContent = MIC_STATUS.idle;
+    }
+
+    holdDemoHeights(root, v, status, {
+      texts: [result],
+      dones: [result],
+      keys: [["声", "押したまま話す"], ["声", "離す"], ["Enter", "確定"]],
+      statuses: Object.values(MIC_STATUS),
+    });
+
+    async function play() {
+      reset();
+      await wait(1200);
+      voice.classList.add("down");
+      led("red");
+      v.setKey("声", "押したまま話す");
+      v.popup.classList.add("show");
+      status.textContent = MIC_STATUS.speaking;
+      await wait(900);
+      for (const [delay, text] of KOE_SAMPLE.partials) {
+        await wait(delay);
+        v.composing.textContent = text;
+      }
+      await wait(900);
+      voice.classList.remove("down");
+      led("green");
+      v.popup.classList.remove("show");
+      v.setKey("声", "離す");
+      v.composing.textContent = result;
+      status.textContent = MIC_STATUS.released;
+      await wait(2600);
+      enter.classList.add("down");
+      v.setKey("Enter", "確定");
+      v.done.textContent = result;
+      v.composing.textContent = "";
+      status.textContent = MIC_STATUS.committed;
+      await wait(260);
+      enter.classList.remove("down");
+      await wait(3200);
+    }
+
+    async function loop() {
+      if (reduceMotion) {
+        reset();
+        led("green");
+        v.composing.textContent = result;
+        status.textContent = MIC_STATUS.released;
+        return;
+      }
+      for (;;) await play();
+    }
+
+    if (!("IntersectionObserver" in window)) return loop();
+    const io = new IntersectionObserver((entries) => {
+      if (entries.some((e) => e.isIntersecting)) { loop(); io.disconnect(); }
+    }, { threshold: 0.3 });
+    io.observe(root);
+  }
+
   // ---------- 節の中身を、画面に入ったときに浮かび上がらせる ----------
   // 動きを減らす設定のとき・IntersectionObserver がないときは何もしない（中身は最初から見えている）
   function setupReveal() {
@@ -910,6 +998,7 @@
   runTypo();
   runTerms();
   runKoe();
+  runMic();
   setupDevmode();
   setupReveal();
   setupCitations();

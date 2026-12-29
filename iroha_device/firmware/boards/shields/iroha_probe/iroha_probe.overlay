@@ -1,0 +1,17 @@
+/* 検証用: スイッチを D0・D1・D2 と GND の間に直接つなぐ（抵抗・ダイオードは不要。内蔵のプルアップを使う）。
+ * 何もつないでいない端子は「押していない」になる。マイクは src/iroha_audio.c が nrfx で直接使う。 */
+#include <dt-bindings/gpio/gpio.h>
+
+/ {
+    chosen {
+        zmk,kscan = &probe_kscan;
+    };
+
+    probe_kscan: probe_kscan {
+        compatible = "zmk,kscan-gpio-direct";
+        wakeup-source;
+        input-gpios = <&xiao_d 0 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>,
+                      <&xiao_d 1 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>,
+                      <&xiao_d 2 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>;
+    };
+};

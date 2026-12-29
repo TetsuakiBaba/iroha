@@ -1,0 +1,6 @@
+name: iroha-probe
+build:
+  cmake: .
+  kconfig: Kconfig
+  settings:
+    board_root: .

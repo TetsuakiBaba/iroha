@@ -1,0 +1,50 @@
+/* iroha mic: タクトスイッチ 2 つを D0（声）・D1（Enter）と GND の間につなぐ（内蔵のプルアップを使う）。
+ * マイクは src/iroha_audio.c が nrfx で直接使う。 */
+#include <dt-bindings/gpio/gpio.h>
+
+/ {
+    chosen {
+        zmk,kscan = &mic_kscan;
+    };
+
+    mic_kscan: mic_kscan {
+        compatible = "zmk,kscan-gpio-direct";
+        wakeup-source;
+        input-gpios = <&xiao_d 0 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>,
+                      <&xiao_d 1 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>;
+    };
+};
+
+/* 電池の電圧は P0.31 で読む（電池 — 1MΩ — P0.31 — 510kΩ — P0.14）。ZMK の既定は読む間だけ P0.14 を Low にし、
+ * 合間は放すので、P0.31 に電池の電圧（最大 4.2V）がそのままかかる。Seeed の資料は P0.31 の上限 3.6V を超えて
+ * 傷める恐れがあると注意している。iroha mic では P0.14 を常に Low にする（抵抗に約 2.8µA 流れ続ける） */
+&vbatt {
+    /delete-property/ power-gpios;
+};
+
+&gpio0 {
+    read_bat_enable {
+        gpio-hog;
+        gpios = <14 GPIO_ACTIVE_HIGH>;
+        output-low;
+    };
+};
+
+/* XIAO の加速度センサー・ジャイロ（LSM6DS3TR-C）。電源（P1.08）は src/iroha_pointer.c が入れる */
+&i2c0 {
+    compatible = "nordic,nrf-twim";
+    status = "okay";
+    pinctrl-0 = <&i2c0_default>;
+    pinctrl-1 = <&i2c0_sleep>;
+    pinctrl-names = "default", "sleep";
+    clock-frequency = <400000>;
+
+    iroha_imu: imu@6a {
+        compatible = "st,lsm6dsl";
+        reg = <0x6a>;
+    };
+};
+
+&i2c1 {
+    status = "disabled";
+};

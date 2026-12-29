@@ -700,3 +700,113 @@ table.keys td { color: var(--ink-soft); }
 .chart.play .bar.d2 { transition-delay: .5s; }
 .chart.play .bar-val.d1 { transition-delay: 1.25s; }
 .chart.play .bar-val.d2 { transition-delay: 1.5s; }
+
+/* ---------- iroha mic の紹介（mic.html） ---------- */
+.mic-hero .hero-grid { grid-template-columns: 1fr 1fr; gap: 48px; }
+.mic-hero h1 { font-size: clamp(34px, 4.6vw, 54px); letter-spacing: .14em; }
+.mic-figure { margin: 0; }
+.mic-figure img { display: block; width: 100%; height: auto; }
+.mic-figure figcaption { margin-top: 10px; font-size: 12px; line-height: 1.8; color: var(--ink-faint); text-align: center; }
+.mic-how { display: grid; grid-template-columns: 170px 1fr; gap: 28px 56px; align-items: center; }
+.mic-how .mic-steps { grid-column: 1 / -1; grid-template-columns: repeat(3, 1fr); margin-top: 16px; }
+.mic-steps li { font-size: 14px; line-height: 1.9; }
+.mic-device { display: block; width: 100%; height: auto; overflow: visible; filter: drop-shadow(0 14px 18px rgba(60, 45, 20, .18)); }
+.md-body { fill: #f3f1ea; stroke: rgba(29, 27, 24, .16); stroke-width: .25; }
+.md-well { fill: #cfcac0; }
+.md-slit rect { fill: #4a463f; }
+.md-led { fill: #e9e5db; transition: fill .15s; }
+.md-glow { fill: transparent; transition: fill .15s; }
+.md-key { transform-box: fill-box; transform-origin: center; transition: transform .12s ease; }
+.md-key text { font-family: var(--font-body); font-size: 3.6px; font-weight: 500; text-anchor: middle; letter-spacing: 0; }
+.md-voice rect { fill: #c23b22; }
+.md-voice text { fill: #fff; }
+.md-enter rect { fill: #e6e1d5; }
+.md-enter text { fill: #57524a; font-size: 3.2px; }
+.md-key.down { transform: scale(.95); }
+.md-key.down rect { filter: brightness(.86); }
+.mic-device[data-led="red"] .md-led { fill: #f0301b; }
+.mic-device[data-led="red"] .md-glow { fill: rgba(240, 48, 27, .24); }
+.mic-device[data-led="green"] .md-led { fill: #2fa84f; }
+.mic-device[data-led="green"] .md-glow { fill: rgba(47, 168, 79, .2); }
+.mic-moves { display: grid; grid-template-columns: repeat(4, 1fr); gap: 32px 28px; }
+.mic-moves h3 { margin-top: 14px; }
+.mic-moves p { color: var(--ink-soft); font-size: 15px; }
+.mic-move { display: block; width: 100%; height: auto; background: var(--card); border: 1px solid var(--line); }
+.mp-screen { fill: var(--paper); stroke: var(--ink-faint); }
+.mp-stand { fill: none; stroke: var(--ink-faint); }
+.mp-cursor { fill: var(--ink); }
+.mp-body { fill: #f3f1ea; stroke: #8d877b; stroke-width: .8; }
+.mp-usb { fill: #6d675c; }
+.mp-voice { fill: #c23b22; }
+.mp-enter { fill: #cfc9bb; }
+.mp-pressed { stroke: var(--accent); stroke-width: 1.4; }
+.mp-line { fill: none; stroke: var(--ink-faint); stroke-width: 2.4; }
+.mp-ghost { opacity: .38; }
+.mp-arrow { fill: none; stroke: var(--accent); stroke-width: 1.6; }
+.mp-text { font-family: var(--font-body); font-size: 11px; fill: var(--ink-soft); letter-spacing: 0; }
+.mic-inside { align-items: center; }
+.mic-parts img { max-width: 420px; margin-inline: auto; }
+.mic-led-head { margin-top: 32px; }
+.mic-leds { list-style: none; margin: 10px 0 0; padding: 0; font-size: 15px; }
+.mic-leds li { display: grid; grid-template-columns: 12px 6em 1fr; gap: 12px; align-items: baseline; padding: 6px 0; border-bottom: 1px solid var(--line); }
+.mic-leds b { font-weight: 500; }
+.mic-leds span { color: var(--ink-soft); }
+.mic-leds i { width: 11px; height: 11px; border-radius: 50%; background: var(--led); box-shadow: 0 0 0 1px var(--line), 0 0 8px var(--led); }
+.mic-leds i.blink { animation: mic-blink 1s steps(1) infinite; }
+/* 実機と同じ 0.2 秒点いて 0.8 秒消える */
+@keyframes mic-blink { 20% { background: transparent; box-shadow: 0 0 0 1px var(--line); } }
+.mic-now { margin: 32px 0 24px; padding: 16px 20px; background: var(--card); border: 1px solid var(--line); color: var(--ink-soft); }
+@media (max-width: 900px) {
+  .mic-hero .hero-grid { grid-template-columns: 1fr; gap: 24px; }
+  .mic-hero .mic-figure { max-width: 520px; margin-inline: auto; }
+  .mic-how .mic-steps { grid-template-columns: 1fr; }
+  .mic-moves { grid-template-columns: 1fr 1fr; }
+  .mic-inside > .mic-figure { order: 2; }
+}
+@media (max-width: 640px) {
+  .mic-moves { grid-template-columns: 1fr; }
+  .mic-how { grid-template-columns: 1fr; }
+  .mic-device { width: 118px; margin-inline: auto; }
+  /* 文字が 2 行になるので、「聞いています」はその下に出す */
+  #mic-demo .typo-popup { top: 92px; }
+  #mic-demo .demo-text { min-height: 6.2em; }
+}
+
+/* ---------- iroha mic の作り方（mic-build.html） ---------- */
+/* 部品とデータの表は、狭い画面では横に送らず縦に積む */
+.build-parts td:first-child, .build-files td:first-child, .build-check td:first-child { white-space: normal; color: var(--ink); }
+.build-parts td:nth-child(2) { white-space: nowrap; }
+.build-files td { overflow-wrap: anywhere; line-height: 2; }
+.doc-section .req { margin: 0 0 20px; color: var(--ink-soft); }
+.pcb-maps { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin: 0 0 24px; }
+.pcb-maps figure, .pcb-side-figure { margin: 0; }
+.pcb-maps figcaption, .pcb-side-figure figcaption { margin-top: 8px; font-size: 12px; color: var(--ink-faint); text-align: center; }
+.pcb-side-figure { max-width: 440px; margin: 14px auto 0; }
+.pcb-map, .pcb-side { display: block; width: 100%; height: auto; background: var(--card); border: 1px solid var(--line); }
+.pcb-map text { font-family: var(--font-body); font-size: 3px; fill: var(--ink-soft); letter-spacing: 0; }
+.pcb-side text { font-family: var(--font-body); font-size: 13px; fill: var(--ink-soft); letter-spacing: 0; }
+.pb-board { fill: #3f6b52; }
+.pb-xiao { fill: #26323b; }
+.pb-usb { fill: #c9c6be; }
+.pb-led { fill: #f3efe4; }
+.pb-switch { fill: none; stroke: #e9e4d6; stroke-width: .3; }
+.pb-socket { fill: #2a2926; }
+.pb-batt { fill: none; stroke: #e9e4d6; stroke-width: .35; stroke-dasharray: 1.4 1; }
+.pb-pad { fill: #d9b44a; }
+.pb-hot { fill: #e5512f; }
+.pb-hidden { fill: none; }
+.pb-hole { fill: var(--card); }
+.pb-line { fill: none; stroke: var(--ink-faint); stroke-width: .25; }
+.pcb-side .pb-line { stroke-width: 1; }
+.sd-plastic { fill: #4a463f; }
+.sd-pin { fill: #d9b44a; }
+.sd-wire { fill: none; stroke: #e5512f; stroke-width: 4; }
+@media (max-width: 640px) {
+  .pcb-maps { grid-template-columns: 1fr; }
+  table.build-parts, table.build-files, table.build-check { min-width: 0; }
+  .build-parts thead, .build-files thead, .build-check thead { display: none; }
+  .build-parts tr, .build-files tr, .build-check tr { display: block; padding: 10px 0; border-bottom: 1px solid var(--line); }
+  table.build-parts td, table.build-files td, table.build-parts td:first-child, table.build-files td:first-child, table.build-check td, table.build-check td:first-child { display: block; width: auto; padding: 2px 0; border: 0; }
+  .build-parts td:nth-child(2)::before { content: "数: "; }
+  .build-check td:nth-child(3)::before { content: "よくないとき: "; }
+}

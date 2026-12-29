@@ -1,0 +1,6 @@
+if SHIELD_IROHA_MIC
+
+config ZMK_KEYBOARD_NAME
+    default "iroha mic"
+
+endif

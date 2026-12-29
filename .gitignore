@@ -48,3 +48,19 @@ experiments/**/__pycache__/
 
 # ウェブサイト用の録画の素材（大きいので追跡しない。書き出した動画は docs/assets/video/ に置く）
 website/raw/
+
+# いろはの専用デバイス（iroha mic・iroha key。2026-12-18 に experiments/keyboard から移した）。
+# 録音した声・認識の結果・ログ・作ったもの・ダウンロードした他者の部品データは入れない
+/iroha_device/audio/
+/iroha_device/audio_pad/
+/iroha_device/results/
+/iroha_device/results_pad/
+/iroha_device/voice-results/
+/iroha_device/ble-receiver/results/
+/iroha_device/ble-probe/probe-*.txt
+/iroha_device/*.log
+/iroha_device/**/*.app/
+/iroha_device/firmware/*.uf2
+/iroha_device/hardware/third_party/
+/iroha_device/hardware/iroha-mic/pcb/*.kicad_prl
+/iroha_device/**/__pycache__/
