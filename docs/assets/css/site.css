@@ -477,6 +477,10 @@ h3 { font-family: var(--font-mincho); font-weight: 500; font-size: 17px; margin:
 .os-panel + .os-panel { margin-top: 18px; }
 .js-tabs .os-panel + .os-panel { margin-top: 0; }
 .js-tabs .os-panel[hidden] { display: none; }
+/* Homebrew で入れる方法（Mac の手順の下） */
+.os-note { margin: 18px 0 8px; font-size: 14px; color: var(--ink-soft); }
+.os-cmd { margin: 0; padding: 10px 14px; border: 1px solid var(--line); background: var(--card); white-space: pre-wrap; overflow-wrap: anywhere; font-size: 14px; }
+.os-cmd code { padding: 0; background: none; }
 .steps-after { margin: 28px 0 12px; font-size: 14px; color: var(--ink-soft); }
 
 /* よくある質問 */

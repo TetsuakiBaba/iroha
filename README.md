@@ -27,6 +27,16 @@ macOS 版の手順:
 3. **システム設定 > キーボード > 入力ソース > 編集 > + > 日本語 > iroha** を追加
    （一覧に出ない場合は一度ログアウト/ログインする）
 
+[Homebrew](https://brew.sh/ja/) からも入れられる（1・2 の代わり。3 は同じ。定義は
+[TetsuakiBaba/homebrew-iroha](https://github.com/TetsuakiBaba/homebrew-iroha)）:
+
+```sh
+brew install --cask tetsuakibaba/iroha/iroha
+```
+
+zip から入れた iroha がすでにあるときは `--adopt` を付ける（今ある iroha をそのまま Homebrew の管理に加える）。
+更新はどちらの入れ方でも iroha の通知から行う。
+
 macOS 版の配布物は、Apple の Developer ID で署名し、Apple の公証（notarization）を受けている。開くときに macOS の
 セキュリティの設定を変える必要はない。インストールしたあと、次のコマンドで確かめられる
 （`accepted` と `source=Notarized Developer ID` が出る。ソースからビルドしたものは公証を受けていないので `rejected` になる）:
@@ -44,6 +54,8 @@ spctl --assess --type execute --verbose "$HOME/Library/Input Methods/iroha.app"
 
 **設定 > 情報 > 「irohaをアンインストール...」** から実行できる（入力ソースからの削除と
 アプリ本体の削除まで自動。ユーザ辞書などのデータも一緒に消すかは選択できる）。
+Homebrew で入れた場合は、システム設定の入力ソースからirohaを外したうえで
+`brew uninstall --cask tetsuakibaba/iroha/iroha` を実行する。
 手動で行う場合は、システム設定の入力ソースからirohaを外したうえで
 `~/Library/Input Methods/iroha.app` と `~/Library/Application Support/iroha` を削除する。
 アクセシビリティ権限の項目（選択テキストのAI編集を使った場合）は

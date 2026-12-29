@@ -28,6 +28,11 @@ Dropbox で 3 台が共有しているので、各マシンのコミットは pu
      `CFBundleShortVersionString`）を合わせるコミット「vX.Y.Z の版の表記に合わせる」を作って push する
   5. タグを付けて push し、`release.yml` の全ジョブが通ること・Release に 3 つの OS の成果物があること・
      正式版として公開され `releases/latest` が新しい版を指すことを確かめる
+  6. Homebrew の tap（公開リポジトリ `TetsuakiBaba/homebrew-iroha`。2026-12-29）を新しい版に合わせる:
+     `gh workflow run update.yml -R TetsuakiBaba/homebrew-iroha`（1 日 1 回自動でも動くが、GitHub は 60 日動きのない
+     リポジトリの定期実行を止める。止まっていたら `gh workflow enable update.yml -R …`）。そのあと `test.yml`（まっさらな Mac で
+     入れる・消す）が通ることを確かめる。**macOS版の配布物の名前（`iroha-<版>.zip`）と中身（直下に iroha.app）を変えるときは、
+     tap の `Casks/iroha.rb` も合わせる**
 - **`models/*.json`（一覧ファイル）は push した時点で配布済みのアプリに効く**（アプリは main から直接読む）。
   push するときは `models/` の変更が入っていないかを見て、入っていれば配布済みのアプリが読めるかを確かめる
 

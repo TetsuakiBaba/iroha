@@ -27,7 +27,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Yuji+Syuku&family=Shippori+Mincho:wght@400;500;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
-<link rel="stylesheet" href="assets/css/site.css?v=20261229">
+<link rel="stylesheet" href="assets/css/site.css?v=20261229b">
 </head>
 <body>
 
@@ -435,6 +435,8 @@
           <li><b>入力ソースに追加する。</b>「システム設定」→「キーボード」→「入力ソース」の「編集」→「＋」→「日本語」→「iroha」を選びます。一覧に出ないときは、一度ログアウトしてから試してください。</li>
           <li><b>メニューバーで iroha を選ぶ。</b>初めて使うときに、変換に使うデータを 1 回だけダウンロードします。</li>
         </ol>
+        <p class="os-note"><b>Homebrew を使っている方</b>は、1 の代わりに、ターミナルで次のコマンドを実行しても入れられます。2 からは同じです。</p>
+        <pre class="os-cmd"><code>brew install --cask tetsuakibaba/iroha/iroha</code></pre>
       </div>
       <div class="os-panel" id="os-windows" role="tabpanel" aria-labelledby="os-tab-windows">
         <ol class="steps">
@@ -459,7 +461,7 @@
         <dt>価格</dt><dd>無料（オープンソース、MIT ライセンス）</dd>
         <dt>署名と公証</dt><dd>Mac 版は、Apple の Developer ID で署名し、Apple の公証（配布の前に、悪意のあるソフトウェアが含まれていないかを Apple が自動で検査するしくみ）を受けています。セキュリティの設定を変えずに開けます</dd>
         <dt>アップデート</dt><dd>Mac・Windows・Linux: 新しい版が出ると iroha が知らせます</dd>
-        <dt>アンインストール</dt><dd>Mac: iroha の設定 →「情報」→「iroha をアンインストール…」<br>Windows: Windows の「設定」→「アプリ」→「インストールされているアプリ」（Windows 10 では「アプリと機能」）で iroha を選ぶ<br>Linux: 展開したフォルダの <code>./uninstall.sh</code></dd>
+        <dt>アンインストール</dt><dd>Mac: iroha の設定 →「情報」→「iroha をアンインストール…」（Homebrew で入れたときは、入力ソースから外したあと <code>brew uninstall --cask tetsuakibaba/iroha/iroha</code>）<br>Windows: Windows の「設定」→「アプリ」→「インストールされているアプリ」（Windows 10 では「アプリと機能」）で iroha を選ぶ<br>Linux: 展開したフォルダの <code>./uninstall.sh</code></dd>
       </dl>
     </div>
     <div>
