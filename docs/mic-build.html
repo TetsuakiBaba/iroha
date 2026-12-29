@@ -25,7 +25,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Yuji+Syuku&family=Shippori+Mincho:wght@400;500;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
-<link rel="stylesheet" href="assets/css/site.css?v=20261229b">
+<link rel="stylesheet" href="assets/css/site.css?v=20261229c">
 </head>
 <body>
 
@@ -115,7 +115,7 @@
         <tbody>
           <tr><td>基板の注文</td><td><a href="assets/mic/iroha-mic-gerber.zip" download>iroha-mic-gerber.zip</a>（35 KB）</td></tr>
           <tr><td>ケースの注文</td><td>上: <a href="assets/mic/iroha-mic-top.stl" download>iroha-mic-top.stl</a>（3.4 MB）<br>下: <a href="assets/mic/iroha-mic-bottom.stl" download>iroha-mic-bottom.stl</a>（373 KB）</td></tr>
-          <tr><td>XIAO への書き込み</td><td><a href="assets/mic/iroha-mic.uf2" download>iroha-mic.uf2</a>（544 KB）</td></tr>
+          <tr><td>XIAO への書き込み</td><td><a href="assets/mic/iroha-mic.uf2" download>iroha-mic.uf2</a>（546 KB）</td></tr>
           <tr><td>設計を変えるとき</td><td>基板（KiCad 10）: <a href="assets/mic/iroha-mic.kicad_pcb" download>iroha-mic.kicad_pcb</a>（143 KB）<br>ケース（STEP）: <a href="assets/mic/iroha-mic-top.step" download>iroha-mic-top.step</a>（840 KB）、<a href="assets/mic/iroha-mic-bottom.step" download>iroha-mic-bottom.step</a>（281 KB）</td></tr>
         </tbody>
       </table>
@@ -202,7 +202,7 @@
     <ol class="steps">
       <li><b>Mac の「システム設定」→「Bluetooth」を開き、「iroha mic」を接続します。</b><br>一覧に出ないときは、どちらかのキーを押してランプを白く点滅させます。つながると緑になります（充電中は橙）。</li>
       <li><b>数秒間、机に置きます。</b><br>止まっている間に、センサーのずれを自動で測ります。</li>
-      <li><b>カーソルとキーを確かめます。</b><br>USB の口の側を画面に向けて動かすとカーソルが動き、声のキーを素早く押すとクリックになります。</li>
+      <li><b>カーソルとキーを確かめます。</b><br>USB の口の側を画面に向けて動かすとカーソルが動き、声のキーを素早く押すとクリックになります。画面の中央に向けて 2 つのキーを同時に押して離すと、カーソルが画面の中央に移り、その向きが中央になります。</li>
     </ol>
     <h3>iroha で声を入れる設定</h3>
     <p>iroha の v0.22.0 以降が必要です（<a href="#before">作る前に</a>）。</p>
@@ -241,6 +241,8 @@
       <details><summary>Bluetooth でつながらない、つなぎ直せない</summary><p>Mac の Bluetooth の一覧に「iroha mic」が残っていれば削除します。次に、iroha mic の 2 つのキーを同時に 5 秒押し続けます。ランプが白く 1 秒点くと、前の登録が消えています。もう一度 Mac から接続してください。一時的に切るだけなら、Mac では「削除」ではなく「接続解除」を選びます。</p></details>
       <details><summary>キーを押しても反応しない</summary><p>スイッチの足が曲がってソケットに入っていないことがあります。スイッチを抜いて足を見ます。足がまっすぐなら、ソケットの両端の金具のはんだ付けを見直します。</p></details>
       <details><summary>つながっているのに声が入らない</summary><p>入力ソースが iroha になっているか、「専用デバイスを使う」と「こえ」モードが両方 ON かを確かめます。ほかのアプリが仮想マイク「iroha mic」で録音している間は、文字の入力に声が入りません。</p></details>
+      <details><summary>向けている所とカーソルの位置がずれてきた</summary><p>画面の中央に向けて、2 つのキーを同時に押して離します。カーソルが画面の中央に移り、離したときの向きが中央になります。カーソルが中央に移らないときは、iroha の「専用デバイスを使う」が ON で、iroha が v0.22.0 より新しい版かを確かめます。</p></details>
+      <details><summary>スクロールしたり話したりしたあと、カーソルが一方向にだけ動かない</summary><p>手を元の向きに戻すまでカーソルを止める働きによるものです。向きを変えたまま使いたいときは、画面の中央に向けて 2 つのキーを同時に押して離します。</p></details>
       <details><summary>カーソルが勝手に動く</summary><p>机に置いて、数秒間動かさずに待ちます。センサーのずれを測り直します。</p></details>
       <details><summary>接続がときどき切れる</summary><p>作者の 1 台でも起きていて、原因はまだ分かっていません。2 秒ほどで自動でつながり直しますが、声が使えるまでに 8 秒ほどかかることがあります。</p></details>
       <details><summary>しばらく使わなかったら反応しない</summary><p>Mac とつながっていない状態が 15 分続くと、電源が切れる作りです。声のキーを 1 回押して起動し、ランプが緑になってから話します。</p></details>

@@ -735,6 +735,10 @@ table.keys td { color: var(--ink-soft); }
 .mic-moves { display: grid; grid-template-columns: repeat(4, 1fr); gap: 32px 28px; }
 .mic-moves h3 { margin-top: 14px; }
 .mic-moves p { color: var(--ink-soft); font-size: 15px; }
+/* 図を左、説明を右に置く（ほかの 4 つの下の段） */
+.mic-recenter { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: center; }
+.mic-recenter > div { grid-column: 2 / -1; max-width: 36em; }
+.mic-recenter h3 { margin-top: 0; }
 .mic-move { display: block; width: 100%; height: auto; background: var(--card); border: 1px solid var(--line); }
 .mp-screen { fill: var(--paper); stroke: var(--ink-faint); }
 .mp-stand { fill: none; stroke: var(--ink-faint); }
@@ -769,6 +773,8 @@ table.keys td { color: var(--ink-soft); }
 }
 @media (max-width: 640px) {
   .mic-moves { grid-template-columns: 1fr; }
+  .mic-recenter > div { grid-column: 1; }
+  .mic-recenter h3 { margin-top: 14px; }
   .mic-how { grid-template-columns: 1fr; }
   .mic-device { width: 118px; margin-inline: auto; }
   /* 文字が 2 行になるので、「聞いています」はその下に出す */
