@@ -27,6 +27,14 @@ macOS 版の手順:
 3. **システム設定 > キーボード > 入力ソース > 編集 > + > 日本語 > iroha** を追加
    （一覧に出ない場合は一度ログアウト/ログインする）
 
+macOS 版の配布物は、Apple の Developer ID で署名し、Apple の公証（notarization）を受けている。開くときに macOS の
+セキュリティの設定を変える必要はない。インストールしたあと、次のコマンドで確かめられる
+（`accepted` と `source=Notarized Developer ID` が出る。ソースからビルドしたものは公証を受けていないので `rejected` になる）:
+
+```sh
+spctl --assess --type execute --verbose "$HOME/Library/Input Methods/iroha.app"
+```
+
 既定の変換モデル iroha-kkc-v1（約82MB、CC BY-SA 4.0）は初回起動時に自動ダウンロードされる
 （配布元は Release の専用タグ [iroha-kkc-v1](https://github.com/TetsuakiBaba/iroha/releases/tag/iroha-kkc-v1)）。
 アップデートは新バージョン公開時に自動で通知される（メニューバーの入力ソースアイコン >
