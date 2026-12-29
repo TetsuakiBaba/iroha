@@ -55,7 +55,8 @@ public struct IrohaDeviceAudioPacket: Sendable, Equatable {
         let bytes = [UInt8](data)
         guard bytes.count >= Self.headerSize else { return nil }
         let flags = bytes[0]
-        // 1 = 決まった並びのデータ、2 = 終わりの印、4 = キーの時刻（1 と 4 は試験用）、8 = スクロール（IrohaDeviceScrollPacket）
+        // 1 = 決まった並びのデータ、2 = 終わりの印、4 = キーの時刻（1 と 4 は試験用）、8 = スクロール（IrohaDeviceScrollPacket）、
+        // 16 = 2 つのキーを同時に押した（IrohaDeviceCenterPacket）
         guard flags & ~2 == 0 else { return nil }
         isEnd = flags & 2 != 0
         utterance = bytes[1]

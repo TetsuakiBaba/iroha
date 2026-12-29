@@ -34,6 +34,18 @@ public struct IrohaDeviceScrollPacket: Sendable, Equatable {
     }
 }
 
+/// 専用デバイスの 2 つのキーを同時に押した・両方を離した知らせ（2026-12-29）。見出し 12 バイトだけで、flags = 16。
+/// 送る側は iroha_device/firmware/src/iroha_audio.c の `iroha_center_send`
+public struct IrohaDeviceCenterPacket: Sendable, Equatable {
+    public let isPressed: Bool
+
+    public init?(_ data: Data) {
+        let bytes = [UInt8](data)
+        guard bytes.count == 12, bytes[0] == 16 else { return nil }
+        isPressed = bytes[6] != 0
+    }
+}
+
 /// 専用デバイスの動きを、画面の更新ごとのスクロール量（ピクセル）に直す。トラックパッドと同じように、離したあとは慣性で続け、
 /// 1 ピクセルずつまで遅くなってから止める。
 ///

@@ -4,6 +4,7 @@
  *   本体を動かす                   ポインタが動く（つながっている間はいつも）
  *   声のキーを TAP_MS 未満で離す   左クリック
  *   Enter を押したまま動かす       スクロール（ポインタは止まる）
+ *   2 つのキーを同時に押して離す   ポインタを画面の中央に移し、離したときの向きを中央とする（2026-12-29）
  *
  * USB の口の側を画面に向けて、テレビのリモコンのように使う（ユーザの指定。LG のテレビのリモコンに倣う）。口の側を上げれば上、
  * 左右に振れば左右。向きの変化は XIAO の LSM6DS3TR-C のジャイロ（回る速さ）から求め、加速度センサーは「上」の向きを知るために
@@ -23,6 +24,13 @@
  * 動かしながら Enter を離すと、離す直前の速さで回り続け、だんだん遅くなって止まる（慣性。ユーザの要望）。止めてから離したときは
  * 続かない。いろはがつながっていれば、動きを細かいまま送り、画面のスクロールと慣性はいろはが行う（iroha_scroll.h。HID の
  * 1 目盛りずつでは、遅くなった終わりぎわに飛んで見えた）。目盛りと慣性をここで送るのは、いろはがいないとき。続いている間にどちらかのキーを押すと止まる（そのときの Enter は止めるために押したものなので、送らない）。
+ *
+ * ポインタを止めている間（スクロール・声）に本体が回った角度は覚えておき、離したあと、それを戻す動きではポインタを動かさない
+ * （owed。2026-12-29）。戻し終わると、向きとポインタの位置の関係が押す前と同じになる。戻す向きと違う動きは、すぐにポインタを動かす。
+ * 短く押しただけ（クリック・Enter）のときは覚えない（押した揺れの分だけ、次の動き出しが遅れるため）。机に置いて休んだら忘れる。
+ *
+ * 2 つのキーを同時に押したら、録音・クリック・Enter・スクロールはしない。画面の中央に移すのはいろはが行う（iroha_scroll.h の
+ * iroha_center_send）。いろはがいなければポインタはその場のままで、離したときの向きだけを使う。
  *
  * ジャイロは止まっていても 0 にならない（部品ごとに数 dps ずれる）。値がほとんど動かない時が 0.4 秒続いたら、置いてあるとみなして
  * その値をずれとして覚え（設定の領域に保存する）、はっきり動くまでポインタを動かさない（雑音で 1 ずつ揺れた）。
@@ -73,6 +81,8 @@ LOG_MODULE_REGISTER(iroha_pointer, LOG_LEVEL_INF);
 #define GLIDE_LOOK_MS 40.0f /* 離す直前の速さとして、およそこの時間をならす */
 #define GLIDE_RESUME_MS 400 /* 慣性を付けて離したとき、ポインタを動かし始めるまで（はじいた手の動きを入れない） */
 
+#define BOTH_MS 200         /* 2 つのキーの間がこれより短ければ、同時に押したとみなす */
+
 #define SAMPLE_MS 5
 #define SEND_EVERY 3        /* 15ms ごとに送る（接続の間隔と同じ） */
 #define SETTLE_MS 80        /* ジャイロを動かしてから値が落ち着くまで */
@@ -121,6 +131,7 @@ static bool pointing;       /* 声・Enter のキーを押している間だけ 
 static bool voice_held, enter_held;
 static int64_t enter_pressed_at;
 static enum { SCROLL_NONE, SCROLL_VERTICAL, SCROLL_HORIZONTAL } scrolled; /* 今の Enter でスクロールした向き */
+static bool centering;      /* 2 つのキーを同時に押した。両方を離すまで true */
 static bool calibrating;
 static bool resting;        /* 置いてある（look_for_stillness） */
 static bool rest_known;
@@ -131,6 +142,9 @@ static float up[3];
 static float rest_g[3];     /* ジャイロを止めたときの加速度 */
 static bool up_known;
 static float rate_x, rate_y, rest_x, rest_y;
+static float owed_x, owed_y; /* ポインタを止めている間に本体が回った角度のうち、まだ戻していない分（度） */
+static float kept_x, kept_y; /* キーを押す前の owed */
+static bool forgetting;      /* 短く押しただけだったので、動かし始めるまでの動きは owed に足さない */
 static uint8_t unsent;
 static struct {
     float min[3], max[3], sum[3];
@@ -183,6 +197,7 @@ static void imu_set(enum imu_mode mode) {
         return;
     }
     running_since = k_uptime_get();
+    owed_x = owed_y = 0;
     up_known = rest_known = resting = false;
     still.count = 0;
     k_work_reschedule(&sample_work, K_MSEC(mode == IMU_RUN ? SETTLE_MS : REST_SETTLE_MS));
@@ -228,8 +243,10 @@ static void look_for_stillness(const float *raw) {
 
 static struct {
     int16_t x, y;
+    float turn_x, turn_y; /* そのときに本体が回った角度（度） */
 } history[UNDO_MAX]; /* 送るたびの動き（動かなかった回は 0。新しいものほど後ろ。history_count 個） */
 static int history_count;
+static float turned_x, turned_y; /* 前に送ってから、ポインタを動かすのに使った角度（度） */
 
 static void send_counts(int16_t x, int16_t y) {
     zmk_hid_mouse_movement_set(x, y);
@@ -262,6 +279,9 @@ static void undo_press_motion(void) {
     for (int i = 0; i < history_count; i++) {
         x += history[i].x;
         y += history[i].y;
+        /* ポインタだけを戻すので、その分の角度は戻していないことになる */
+        owed_x += history[i].turn_x;
+        owed_y += history[i].turn_y;
     }
     LOG_INF("押すときの動き %d/%d を戻す（%d 回）", x, y, history_count);
     k_work_reschedule(&undo_work, K_NO_WAIT);
@@ -279,7 +299,20 @@ static void send_motion(void) {
         memmove(history, history + 1, history_count * sizeof(history[0]));
     }
     history[history_count].x = x;
-    history[history_count++].y = y;
+    history[history_count].y = y;
+    history[history_count].turn_x = turned_x;
+    history[history_count++].turn_y = turned_y;
+    turned_x = turned_y = 0;
+}
+
+/* 本体が step 度回ったうち、ポインタを動かしてよい割合。owed を戻す向きの動きは、戻し終わるまで 0 */
+static float pay_back(float *owed, float step) {
+    if (*owed * step >= 0) {
+        return 1;
+    }
+    float paid = MIN(fabsf(*owed), fabsf(step));
+    *owed += step > 0 ? paid : -paid;
+    return 1 - paid / fabsf(step);
 }
 
 static void send_wheel(int x, int y) {
@@ -326,7 +359,7 @@ static bool start_glide(void) {
 }
 
 static void send_scroll(void) {
-    if (voice_held || k_uptime_get() - enter_pressed_at < SCROLL_AFTER_MS) {
+    if (!enter_held || voice_held || k_uptime_get() - enter_pressed_at < SCROLL_AFTER_MS) {
         rest_x = rest_y = 0;
         return;
     }
@@ -415,9 +448,21 @@ static void move(const float *w, const float *a, float dt) {
     if (speed > WAKE_DPS) {
         resting = false;
     }
-    float gain = resting || speed < STOP_DPS ? 0 : COUNTS_PER_DEG * dt * speed / (speed + SLOW_DPS);
-    rest_x += rate_x * gain;
-    rest_y += rate_y * gain;
+    if (!resting && speed >= STOP_DPS) {
+        float gain = COUNTS_PER_DEG * dt * speed / (speed + SLOW_DPS);
+        float turn_x = rate_x * dt, turn_y = rate_y * dt, free_x = 1, free_y = 1;
+        if (pointing) {
+            free_x = pay_back(&owed_x, turn_x);
+            free_y = pay_back(&owed_y, turn_y);
+            turned_x += turn_x * free_x;
+            turned_y += turn_y * free_y;
+        } else if (!forgetting) {
+            owed_x += turn_x;
+            owed_y += turn_y;
+        }
+        rest_x += rate_x * gain * free_x;
+        rest_y += rate_y * gain * free_y;
+    }
     if (++unsent >= SEND_EVERY) {
         unsent = 0;
         if (pointing) {
@@ -473,9 +518,7 @@ static void sample(struct k_work *work) {
     }
 #endif
     int64_t now = k_uptime_get();
-    if (pointing || enter_held) {
-        move(w, a, dt);
-    }
+    move(w, a, dt); /* ポインタを止めている間も、回った角度を数える */
     look_for_stillness(raw);
     if (calibrating && now - running_since > CALIBRATE_MS) {
         calibrating = false;
@@ -517,7 +560,8 @@ static void resume(struct k_work *work) {
         return;
     }
     history_count = 0;
-    up_known = false;
+    rest_x = rest_y = turned_x = turned_y = 0;
+    LOG_INF("戻す分 %d/%d（0.1 度）", (int)(owed_x * 10), (int)(owed_y * 10));
     pointing = true;
     imu_set(IMU_RUN);
 }
@@ -529,16 +573,53 @@ static void hold_pointer(void) {
         iroha_scroll_send(SCROLL_BRAKE, false, 0, 0);
     }
     k_work_cancel_delayable(&resume_work);
+    kept_x = owed_x;
+    kept_y = owed_y;
+    forgetting = false;
     if (pointing) {
         pointing = false;
         undo_press_motion();
     }
 }
 
+/* 短く押しただけのとき */
+static void forget_press_motion(void) {
+    owed_x = kept_x;
+    owed_y = kept_y;
+    forgetting = true;
+}
+
+/* ---- 2 つのキーを同時に押す ---- */
+
+static void start_centering(void) {
+    LOG_INF("中央に合わせる");
+    centering = true;
+    if (scrolled != SCROLL_NONE && smooth) {
+        iroha_scroll_send(SCROLL_END, scrolled == SCROLL_HORIZONTAL, 0, 0);
+    }
+    scrolled = SCROLL_NONE;
+    k_work_cancel_delayable(&undo_work); /* 中央に移したあとで動かさない */
+    history_count = 0;
+    iroha_center_send(true);
+}
+
+/* どちらかのキーを離すたびに呼ぶ。両方を離したときの向きを中央とする */
+static void centering_released(void) {
+    if (voice_held || enter_held) {
+        return;
+    }
+    centering = false;
+    owed_x = owed_y = 0;
+    iroha_center_send(false);
+    k_work_reschedule(&resume_work, K_MSEC(RESUME_MS));
+}
+
 static void release_enter(struct k_work *work) {
     raise_zmk_keycode_state_changed_from_encoded(ENTER, false, k_uptime_get());
 }
 static K_WORK_DELAYABLE_DEFINE(release_enter_work, release_enter);
+
+static int64_t voice_pressed_at;
 
 static void enter_changed(bool pressed) {
     static bool brake; /* 慣性を止めるために押した */
@@ -549,7 +630,17 @@ static void enter_changed(bool pressed) {
         brake = k_work_delayable_is_pending(&glide_work) || iroha_scroll_host() == SCROLL_HOST_GLIDING;
         hold_pointer();
         rest_x = rest_y = 0;
+        if (voice_held && enter_pressed_at - voice_pressed_at < BOTH_MS) {
+            start_centering();
+        }
         return;
+    }
+    if (centering) {
+        centering_released();
+        return;
+    }
+    if (scrolled == SCROLL_NONE && !voice_held) {
+        forget_press_motion();
     }
     if (scrolled == SCROLL_NONE && !brake && k_uptime_get() - enter_pressed_at < ENTER_MS) {
         if (k_work_delayable_is_pending(&release_enter_work)) {
@@ -563,16 +654,23 @@ static void enter_changed(bool pressed) {
 }
 
 static int on_event(const zmk_event_t *eh) {
-    static int64_t pressed_at;
     const struct zmk_keycode_state_changed *key = as_zmk_keycode_state_changed(eh);
     if (key && key->usage_page == HID_USAGE_KEY && key->keycode == HID_USAGE_KEY_KEYBOARD_F13) {
         voice_held = key->state;
         if (key->state) {
-            pressed_at = key->timestamp;
+            voice_pressed_at = k_uptime_get();
             hold_pointer();
+            if (enter_held && voice_pressed_at - enter_pressed_at < BOTH_MS) {
+                start_centering();
+            }
+        } else if (centering) {
+            centering_released();
         } else {
-            if (key->timestamp - pressed_at < TAP_MS) {
+            if (k_uptime_get() - voice_pressed_at < TAP_MS) {
                 click();
+                if (!enter_held) {
+                    forget_press_motion();
+                }
             }
             k_work_reschedule(&resume_work, K_MSEC(RESUME_MS));
         }

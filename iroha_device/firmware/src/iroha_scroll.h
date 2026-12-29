@@ -20,3 +20,7 @@ enum iroha_scroll_phase {
 enum iroha_scroll_host iroha_scroll_host(void);
 /* delta = 前に送ってからの動き（1/60 度）、speed = 速さ（0.1 度/秒）。右・下が正 */
 void iroha_scroll_send(enum iroha_scroll_phase phase, bool horizontal, int16_t delta, int16_t speed);
+
+/* 2 つのキーを同時に押した（true）・両方を離した（false）。どちらでも、いろはにポインタを画面の中央へ移してもらう
+ * （2026-12-29）。押している間は録音しない */
+void iroha_center_send(bool pressed);

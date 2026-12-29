@@ -453,6 +453,8 @@ cd macos && swift build --build-system native && swift test --build-system nativ
     iroha が入力を受け持っていないときに届いた音声は捨てる。通知の並びを変えるときはファームウェアと両方を合わせる。
     iroha mic の Enter のキーを押したまま動かしたときのスクロールも同じ通知で届き、`IrohaDeviceScroller` がピクセル単位のイベントにして出す
     （要アクセシビリティ。出せなければ機器が HID の目盛りで回す。量と慣性の計算は IrohaCore の `IrohaDeviceScroll`。2026-12-27）
+    2 つのキーを同時に押したとき・両方を離したときの通知では、`IrohaDevicePointer` がポインタを今ある画面の中央に移す
+    （向きの基準は機器が持つ。2026-12-29）
   ・専用デバイスの声は、いろはの仮想マイク「iroha mic」でほかのアプリにも流せる（`IrohaVirtualMic`、設定 > 入力 > 専用デバイス
     「ほかのアプリのマイクとしても使う」、既定OFF・同期しない。2026-12-28）。中身はオーディオ用プラグイン
     `macos/driver/IrohaMic/`（AudioServerPlugIn、C）で、設定画面から /Library/Audio/Plug-Ins/HAL に入れる（管理者のパスワードと

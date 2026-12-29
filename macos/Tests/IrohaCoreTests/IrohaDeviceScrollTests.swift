@@ -32,6 +32,18 @@ final class IrohaDeviceScrollTests: XCTestCase {
         out.reduce(0) { $0 + $1.steps.reduce(0) { $0 + $1.pixels } }
     }
 
+    func testReadsCenterPacket() {
+        var bytes: [UInt8] = [16, 0, 0, 0, 0, 0, 1, 0, 0x10, 0x27, 0, 0]
+        XCTAssertEqual(IrohaDeviceCenterPacket(Data(bytes))?.isPressed, true)
+        // 音声・スクロールとは取り違えない
+        XCTAssertNil(IrohaDeviceAudioPacket(Data(bytes)))
+        XCTAssertNil(IrohaDeviceScrollPacket(Data(bytes)))
+        bytes[6] = 0
+        XCTAssertEqual(IrohaDeviceCenterPacket(Data(bytes))?.isPressed, false)
+        bytes[0] = 8
+        XCTAssertNil(IrohaDeviceCenterPacket(Data(bytes)))
+    }
+
     func testReadsPacket() {
         // flags 8・番号 3・seq 5・delta −120（−2 度）・phase 2・横・speed 450（45 度/秒）
         let bytes: [UInt8] = [8, 3, 5, 0, 0x88, 0xFF, 2, 0, 0xC2, 0x01, 1, 0]

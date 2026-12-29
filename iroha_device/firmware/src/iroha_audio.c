@@ -72,7 +72,8 @@ enum op {
 #define VOICE_KEY HID_USAGE_KEY_KEYBOARD_F13
 
 enum { FLAG_PATTERN = 1, FLAG_END = 2, FLAG_KEYS = 4 /* data = 押した時刻 u32 × seq 個 */,
-       FLAG_SCROLL = 8 /* 見出しだけ。enqueue の下の iroha_scroll_send */ };
+       FLAG_SCROLL = 8 /* 見出しだけ。enqueue の下の iroha_scroll_send */,
+       FLAG_CENTER = 16 /* 見出しだけ。index = 押したら 1、離したら 0。iroha_center_send（2026-12-29） */ };
 
 struct packet {
     uint8_t flags;
@@ -195,7 +196,7 @@ static void sender(void) {
         struct bt_gatt_notify_params params = {
             .attr = &iroha_service.attrs[2],
             .data = &p,
-            .len = p.flags & (FLAG_END | FLAG_SCROLL) ? offsetof(struct packet, data) : sizeof(p),
+            .len = p.flags & (FLAG_END | FLAG_SCROLL | FLAG_CENTER) ? offsetof(struct packet, data) : sizeof(p),
             .func = sent,
         };
         if (bt_gatt_notify_cb(target, &params) < 0) {
@@ -416,12 +417,23 @@ static void audio_op(uint8_t op) {
     k_work_submit_to_queue(&audio_q, &audio_work);
 }
 
+static bool centering; /* 2 つのキーを同時に押している。システムの作業キューだけで読み書きする */
+
+void iroha_center_send(bool pressed) {
+    struct packet p = {.flags = FLAG_CENTER, .index = pressed, .uptime_ms = k_uptime_get_32()};
+    centering = pressed;
+    if (pressed) {
+        audio_op(OP_STOP); /* 声のキーが先に押されていれば、もう始まっている */
+    }
+    enqueue(&p);
+}
+
 static int voice_key(const zmk_event_t *eh) {
     const struct zmk_keycode_state_changed *ev = as_zmk_keycode_state_changed(eh);
     if (ev && ev->usage_page == VOICE_PAGE && ev->keycode == VOICE_KEY) {
         if (!ev->state) {
             audio_op(OP_STOP);
-        } else if (target && bt_gatt_is_subscribed(target, &iroha_service.attrs[2], BT_GATT_CCC_NOTIFY)) {
+        } else if (!centering && target && bt_gatt_is_subscribed(target, &iroha_service.attrs[2], BT_GATT_CCC_NOTIFY)) {
             audio_op(OP_START_MIC);
         }
     }

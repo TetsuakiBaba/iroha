@@ -32,6 +32,8 @@ enum IrohaDeviceSettings {
 /// Enter のキーを押したまま本体を動かしたときのスクロールも、音声と同じ通知で届く（2026-12-27、`IrohaDeviceScroller`）。
 /// こちらがスクロールを出せるかを機器に知らせておき（命令 9）、出せなければ機器が HID のマウスとして回す。
 ///
+/// 2 つのキーを同時に押したときと、両方を離したときも通知が届く（2026-12-29）。ポインタを画面の中央に移す（`IrohaDevicePointer`）。
+///
 /// 通知も状態の変化もメインスレッドで受ける（1 秒に 50 通知、1 通知 172 バイト）
 final class IrohaDevice: NSObject, ObservableObject {
     static let shared = IrohaDevice()
@@ -206,6 +208,7 @@ final class IrohaDevice: NSObject, ObservableObject {
 
     private func receive(_ data: Data) {
         if let packet = IrohaDeviceScrollPacket(data) { return scroller.receive(packet) }
+        if IrohaDeviceCenterPacket(data) != nil { return IrohaDevicePointer.moveToCenter() }
         guard let packet = IrohaDeviceAudioPacket(data) else { return }
         for event in stream.receive(packet) { deliver(event) }
         silenceTimer?.invalidate()
