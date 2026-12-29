@@ -17,6 +17,13 @@ public enum IrohaDeviceKind: Sendable, Equatable {
         }
     }
 
+    /// 機器の情報の protocol（2 からスクロールの命令がある）
+    public static func protocolVersion(deviceInfo data: Data) -> Int? {
+        let bytes = [UInt8](data)
+        guard bytes.count >= 4, bytes[0] == 1 else { return nil }
+        return Int(bytes[2]) | Int(bytes[3]) << 8
+    }
+
     public var name: String {
         switch self {
         case .mic: return "iroha mic"
@@ -28,7 +35,7 @@ public enum IrohaDeviceKind: Sendable, Equatable {
 /// 専用デバイスのマイクから届く音声の 1 通知。16kHz・モノラルの 20ms ぶん（320 標本）を
 /// IMA ADPCM（1 標本 4 ビット）にしたもの。先頭 12 バイトが見出しで、復号の状態（予測値・刻みの番号）を
 /// 通知ごとに持つので、前の通知が欠けてもその通知だけで復号できる。
-/// 送る側は experiments/keyboard/firmware/src/iroha_audio.c（リポジトリ外）の `struct packet`。並びを変えるときは両方を合わせる
+/// 送る側は iroha_device/firmware/src/iroha_audio.c の `struct packet`。並びを変えるときは両方を合わせる
 public struct IrohaDeviceAudioPacket: Sendable, Equatable {
     public static let sampleRate = 16_000
     public static let samplesPerPacket = 320
@@ -48,7 +55,7 @@ public struct IrohaDeviceAudioPacket: Sendable, Equatable {
         let bytes = [UInt8](data)
         guard bytes.count >= Self.headerSize else { return nil }
         let flags = bytes[0]
-        // 1 = 決まった並びのデータ、2 = 終わりの印、4 = キーの時刻（1 と 4 は試験用）
+        // 1 = 決まった並びのデータ、2 = 終わりの印、4 = キーの時刻（1 と 4 は試験用）、8 = スクロール（IrohaDeviceScrollPacket）
         guard flags & ~2 == 0 else { return nil }
         isEnd = flags & 2 != 0
         utterance = bytes[1]

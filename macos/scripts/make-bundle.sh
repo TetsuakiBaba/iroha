@@ -58,6 +58,11 @@ done
 mkdir -p "$APP/Contents/Resources/Symbols"
 cp "$SYMBOLS"/{symbol.tsv,emoticon.tsv,categorized.tsv,emoji_data.tsv,LICENSE} "$APP/Contents/Resources/Symbols/"
 
+# 仮想マイク（専用デバイスの声をほかのアプリでも使うためのオーディオ用プラグイン）。設定画面から
+# /Library/Audio/Plug-Ins/HAL に入れる。そこでは単体で読まれるので、下で単体として署名する
+./scripts/build-mic-driver.sh
+cp -R .build/IrohaMic.driver "$APP/Contents/Resources/IrohaMic.driver"
+
 # 打ち間違い訂正モデルは**同梱しない**。設定でONにしたときに
 # TypoNormalizerDownloader が models/typo-normalizer-format2.json 経由で取得する
 # （重みは本体コード(MIT)と別ライセンス(CC BY-SA 4.0)なので配布物を分けてある）。
@@ -80,6 +85,7 @@ if [ "$SIGN_IDENTITY" = "-" ]; then
   echo "==> 署名 (ad-hoc)"
   codesign --force --sign - "$APP/Contents/MacOS/iroha-train"
   codesign --force --sign - "$APP/Contents/MacOS/iroha-bench"
+  codesign --force --sign - "$APP/Contents/Resources/IrohaMic.driver"
   codesign --force --sign - "$APP"
 else
   echo "==> 署名 (Developer ID, hardened runtime)"
@@ -87,6 +93,7 @@ else
   [ "${SIGN_TIMESTAMP:-1}" = "0" ] && TIMESTAMP="--timestamp=none"
   codesign --force --options runtime "$TIMESTAMP" --sign "$SIGN_IDENTITY" "$APP/Contents/MacOS/iroha-train"
   codesign --force --options runtime "$TIMESTAMP" --sign "$SIGN_IDENTITY" "$APP/Contents/MacOS/iroha-bench"
+  codesign --force --options runtime "$TIMESTAMP" --sign "$SIGN_IDENTITY" "$APP/Contents/Resources/IrohaMic.driver"
   # 本体にはマイクの権限を付ける（「こえ」モード。hardened runtime では権限ファイルに無い機器は使えない）
   codesign --force --options runtime "$TIMESTAMP" --entitlements Resources/iroha.entitlements \
     --sign "$SIGN_IDENTITY" "$APP"

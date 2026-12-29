@@ -92,6 +92,7 @@ private struct InputSettingsTab: View {
     @AppStorage(AccelerometerSettings.enabledKey) private var accelerometer = false
     @AppStorage(TypoNormalizerSettings.enabledKey) private var typoNormalizer = false
     @ObservedObject private var typoDownloader = TypoNormalizerDownloader.shared
+    @ObservedObject private var virtualMic = IrohaVirtualMic.shared
     @AppStorage(TypoNormalizerSettings.thresholdKey)
     private var typoThreshold = TypoNormalizer.defaultThreshold
     @AppStorage(TypoNormalizerSettings.delayMillisecondsKey)
@@ -246,6 +247,8 @@ private struct InputSettingsTab: View {
             if developerMode {
                 IrohaDeviceSection()
                 DelimitedAlphabetSection()
+            } else if virtualMic.installation != .none {
+                InstalledVirtualMicSection()
             }
 
             // 加速度センサを利用するとき（設定 > 情報 > 開発者向け）だけ出す
@@ -275,6 +278,7 @@ private struct InputSettingsTab: View {
             }
         }
         .formStyle(.grouped)
+        .onAppear { virtualMic.refreshInstallation() }
     }
 }
 
@@ -430,6 +434,10 @@ private struct IrohaDeviceSection: View {
     @AppStorage(IrohaDeviceSettings.enabledKey) private var enabled = false
     @AppStorage(VoiceInputSettings.enabledKey) private var voiceEnabled = false
     @ObservedObject private var device = IrohaDevice.shared
+    @AppStorage(IrohaVirtualMicSettings.enabledKey) private var virtualMicEnabled = false
+    @ObservedObject private var virtualMic = IrohaVirtualMic.shared
+    /// 使うのをやめたときに、仮想マイクも取り除くかを尋ねる
+    @State private var askingRemoval = false
 
     var body: some View {
         Section {
@@ -442,10 +450,23 @@ private struct IrohaDeviceSection: View {
                     + "認識結果が入力中の文字に入ります（「こえ」モードがONのときだけ。このMacのマイクは使いません）。"
                     + "irohaで入力しているときだけ使えます（それ以外のときに押しても、届いた音声を使わずに捨てます）。"
                     + "つながっている間、F13キーは声のキーとして扱い、入力には使いません。"
-                    + "Bluetoothの許可が要ります。音声は保存せず、外部にも送りません。この設定は他のMacと同期しません。")
+                    + "iroha mic のEnterキーを押したまま本体を動かすとスクロールします。滑らかに動かすにはアクセシビリティの許可が要ります"
+                    + "（無ければ、マウスのホイールのように1目盛りずつ動きます）。"
+                    + "Bluetoothの許可が要ります。音声は保存せず、irohaが外部に送ることもありません。この設定は他のMacと同期しません。")
                 .onChange(of: enabled) { _, on in
                     // ここでだけ Bluetooth の許可を求める（入力の途中でダイアログを出さない）
                     if on { IrohaDevice.shared.requestAccess() } else { IrohaDevice.shared.sync() }
+                    if !on, virtualMicEnabled { askRemoval() }
+                }
+                .onChange(of: virtualMicEnabled) { _, on in
+                    if !on { askRemoval() }
+                }
+                .alert("仮想マイクも取り除きますか？", isPresented: $askingRemoval) {
+                    Button("取り除く", role: .destructive) { virtualMic.remove() }
+                    Button("残す", role: .cancel) {}
+                } message: {
+                    Text(VirtualMicRow.removalNote
+                        + "\n\n残すと、声の流れないマイクとして一覧に出続けます。あとからこの画面で取り除けます。")
                 }
             if enabled {
                 LabeledContent("接続") {
@@ -477,11 +498,105 @@ private struct IrohaDeviceSection: View {
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
+                HelpToggle(
+                    title: "ほかのアプリのマイクとしても使う", isOn: $virtualMicEnabled,
+                    help: "専用デバイスの声を、Zoomや文字起こしのアプリなど、iroha以外のアプリでも使えるようにします。"
+                        + "仮想マイク（ソフトウェアで作ったマイク）をこのMacに入れると、アプリのマイクの一覧に「iroha mic」が出るので、"
+                        + "それを選んでください。声が流れるのは専用デバイスの声のキーを押している間だけで、離している間は無音です。"
+                        + "どれかのアプリが「iroha mic」で録音している間は、声はそのアプリだけに流れ、「こえ」モードでの入力には使いません。"
+                        + "音声は保存せず、irohaが外部に送ることもありません（受け取ったアプリの扱いは、そのアプリによります）。"
+                        + "入れる・取り除くときはMacの管理者のパスワードが要り、鳴っている音や通話の音が一度途切れます。"
+                        + "OFFにすると、仮想マイクも取り除くかを尋ねます（残すと、無音のマイクとして一覧に出続けます）。この設定は他のMacと同期しません。")
+            }
+            // 使うのをやめても、入っている間は取り除けるように出しておく
+            if (enabled && virtualMicEnabled) || virtualMic.installation != .none {
+                VirtualMicRow(isActive: enabled && virtualMicEnabled)
             }
         } header: {
             HelpSectionHeader(
                 title: "専用デバイス",
                 help: "試作中のirohaの専用デバイス（iroha mic・iroha key）の設定です。", developer: true)
+        }
+    }
+
+    private func askRemoval() {
+        guard virtualMic.installation != .none, !virtualMic.isChanging else { return }
+        askingRemoval = true
+    }
+}
+
+/// 仮想マイク「iroha mic」の状態と、入れる・取り除くボタン
+private struct VirtualMicRow: View {
+    /// 専用デバイスの声を流す設定になっているか（OFF でも、入っていれば取り除けるように行は出す）
+    let isActive: Bool
+    @ObservedObject private var virtualMic = IrohaVirtualMic.shared
+    @State private var confirmingInstall = false
+    @State private var confirmingRemoval = false
+
+    var body: some View {
+        LabeledContent("仮想マイク「iroha mic」") {
+            HStack {
+                if virtualMic.isChanging {
+                    ProgressView().controlSize(.small)
+                } else {
+                    switch virtualMic.installation {
+                    case .none:
+                        Text("このMacに入っていません").foregroundStyle(.orange)
+                        Button("入れる…") { confirmingInstall = true }
+                    case .outdated where isActive:
+                        Text("新しい版があります").foregroundStyle(.orange)
+                        Button("更新…") { confirmingInstall = true }
+                        Button("取り除く…") { confirmingRemoval = true }
+                    case .outdated, .current:
+                        if isActive {
+                            Text(!virtualMic.isAvailable ? "マイクの一覧に出ていません"
+                                : virtualMic.isInUse ? "ほかのアプリが使っています" : "使えます")
+                                .foregroundStyle(virtualMic.isAvailable ? Color.secondary : Color.orange)
+                        } else {
+                            Text("残っています（声は流れません）").foregroundStyle(.secondary)
+                        }
+                        Button("取り除く…") { confirmingRemoval = true }
+                    }
+                }
+            }
+            .fixedSize()
+        }
+        .alert("仮想マイクを入れますか？", isPresented: $confirmingInstall) {
+            Button("入れる") { virtualMic.install() }
+            Button("キャンセル", role: .cancel) {}
+        } message: {
+            Text("このMacの全部のアプリで使えるマイク「iroha mic」を入れます。管理者のパスワードが要ります。"
+                + "入れ終わるときに、鳴っている音・通話・録音が一度途切れます。")
+        }
+        .alert("仮想マイクを取り除きますか？", isPresented: $confirmingRemoval) {
+            Button("取り除く", role: .destructive) { virtualMic.remove() }
+            Button("キャンセル", role: .cancel) {}
+        } message: {
+            Text(Self.removalNote)
+        }
+        if let message = virtualMic.errorMessage {
+            Text(message).font(.caption).foregroundStyle(.red)
+        }
+    }
+
+    static let removalNote = "ほかのアプリのマイクの一覧から「iroha mic」が消えます。管理者のパスワードが要ります。"
+        + "鳴っている音・通話・録音が一度途切れます。"
+}
+
+/// 開発者モードが OFF でも、仮想マイクが入っている間だけ出す（取り除く場所が見えなくならないように。2026-12-28）
+private struct InstalledVirtualMicSection: View {
+    @AppStorage(IrohaDeviceSettings.enabledKey) private var deviceEnabled = false
+    @AppStorage(IrohaVirtualMicSettings.enabledKey) private var virtualMicEnabled = false
+
+    var body: some View {
+        Section {
+            VirtualMicRow(isActive: deviceEnabled && virtualMicEnabled)
+        } header: {
+            HelpSectionHeader(
+                title: "仮想マイク",
+                help: "irohaの専用デバイスの声を、ほかのアプリのマイクとしても使うために、このMacに入れたものです。"
+                    + "専用デバイスの設定は、設定 > 情報 の開発者モードをONにすると、このタブに出ます。"
+                    + "使わないときは取り除けます。取り除いても、irohaの日本語入力や「こえ」モードは変わりません。")
         }
     }
 }
@@ -2853,6 +2968,10 @@ private struct AboutSettingsTab: View {
     @AppStorage(AccelerometerSettings.enabledKey) private var accelerometer = false
     @AppStorage(DeveloperModeSettings.enabledKey) private var developerMode = false
     @State private var showingUninstallConfirm = false
+    @ObservedObject private var virtualMic = IrohaVirtualMic.shared
+    @State private var removesVirtualMic = true
+    /// 仮想マイクを取り除けず、アンインストールを止めた
+    @State private var uninstallStopped = false
 
     var body: some View {
         Form {
@@ -2980,27 +3099,56 @@ private struct AboutSettingsTab: View {
             }
 
             Section("アンインストール") {
+                if virtualMic.installation != .none {
+                    HelpToggle(
+                        title: "仮想マイク「iroha mic」も取り除く", isOn: $removesVirtualMic,
+                        help: "ほかのアプリのマイクとして使うために入れた仮想マイクも、irohaと一緒に取り除きます。"
+                            + "管理者のパスワードが要り、鳴っている音・通話・録音が一度途切れます。"
+                            + "OFFにすると、声の流れないマイクとして、ほかのアプリの一覧に残ります。")
+                }
                 HStack(spacing: 4) {
                     Button("irohaをアンインストール...", role: .destructive) {
                         showingUninstallConfirm = true
                     }
                     HelpButton("入力ソースの一覧からirohaを外し、アプリ本体を削除して終了します。")
                 }
+                .disabled(virtualMic.isChanging)
+                if uninstallStopped, let message = virtualMic.errorMessage {
+                    Text("仮想マイクを取り除けなかったので、アンインストールしていません。\(message)")
+                        .font(.caption).foregroundStyle(.red)
+                }
             }
         }
         .formStyle(.grouped)
         .alert("irohaをアンインストールしますか？", isPresented: $showingUninstallConfirm) {
             Button("アプリのみ削除", role: .destructive) {
-                Uninstaller.run(purgeData: false)
+                uninstall(purgeData: false)
             }
             Button("データも含めて削除", role: .destructive) {
-                Uninstaller.run(purgeData: true)
+                uninstall(purgeData: true)
             }
             Button("キャンセル", role: .cancel) {}
         } message: {
             Text("入力ソースからirohaを外し、~/Library/Input Methods/iroha.app を削除して"
                 + "終了します。「データも含めて削除」を選ぶと、ユーザ辞書・変換ルール・学習・"
-                + "変換記録・変換モデル・設定・APIキーも削除します。")
+                + "変換記録・変換モデル・設定・APIキーも削除します。"
+                + (virtualMic.installation == .none ? ""
+                    : removesVirtualMic
+                        ? "\n\n先に仮想マイク「iroha mic」を取り除きます。管理者のパスワードが要ります。"
+                        : "\n\n仮想マイク「iroha mic」は残ります。"))
+        }
+        .onAppear { virtualMic.refreshInstallation() }
+    }
+
+    /// 仮想マイクを取り除くのはアプリを消す前（消したあとは手段が無い）。パスワードのダイアログでキャンセルしたとき・
+    /// 失敗したときは、何も消さずに止める
+    private func uninstall(purgeData: Bool) {
+        guard virtualMic.installation != .none, removesVirtualMic else {
+            Uninstaller.run(purgeData: purgeData)
+        }
+        virtualMic.remove { removed in
+            if removed { Uninstaller.run(purgeData: purgeData) }
+            uninstallStopped = true
         }
     }
 }

@@ -821,6 +821,12 @@ final class IrohaInputController: IMKInputController {
         menu.addItem(updateItem)
 
         menu.addItem(NSMenuItem.separator())
+        // 専用デバイス（iroha mic・iroha key）がつながっている間だけ、電池残量を出す
+        if let battery = IrohaDevice.shared.batteryMenuText {
+            let batteryItem = NSMenuItem(title: battery, action: nil, keyEquivalent: "")
+            batteryItem.isEnabled = false
+            menu.addItem(batteryItem)
+        }
         // 変換モデルの取得状況（未取得・ダウンロード中・失敗のときだけ表示）。
         // 自分で指定したモデルは取得の対象外なので、ファイルが無いことだけを出す
         let customModelMissing = Self.engineModelPath != ZenzEngine.defaultModelPath

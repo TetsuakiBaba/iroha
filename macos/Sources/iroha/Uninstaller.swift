@@ -68,6 +68,9 @@ enum Uninstaller {
             alert.informativeText = dataNote
                 + "\n\n「システム設定 > プライバシーとセキュリティ > アクセシビリティ」の"
                 + " iroha の項目は、必要に応じて手動で削除してください。"
+                + (IrohaVirtualMic.isInstalled
+                    ? "\n\n仮想マイク「iroha mic」は残っています。不要になったら \(IrohaVirtualMic.installedPath) を"
+                        + "削除して、Macを再起動してください。" : "")
         }
         alert.window.level = .modalPanel  // LSBackgroundOnlyでも前面に出す
         NSApp.activate(ignoringOtherApps: true)

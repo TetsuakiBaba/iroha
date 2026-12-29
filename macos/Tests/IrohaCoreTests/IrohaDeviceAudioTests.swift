@@ -15,7 +15,7 @@ final class IrohaDeviceAudioTests: XCTestCase {
     }
 
     func testDecodesLikeTheReferenceEncoder() {
-        // experiments/keyboard/make_audio.py（ファームウェアと同じ出力になることを確かめた実装）で作った 1 通知
+        // iroha_device/make_audio.py（ファームウェアと同じ出力になることを確かめた実装）で作った 1 通知
         let hex = "00072700910631000c030000fb8c12a8ab209109810b46819a521499411231221855130838459119231802ca3081d9ad20d89ca99aaacd"
             + "9c89cabca9b9cd9acaaacaad9abbccbbbbebbbbcbb2e77e139048801181318049b4491990822c88aa81a81dd9b21b0ad89019098bb61"
             + "14990a62128080512401883137018811531298084123b99c0012c8be9b00b8cfaa9989ebcb9a99c9bdaaaabacdcbaabadbbcbbbccacb"

@@ -145,6 +145,8 @@ final class VoiceInput {
     private weak var controller: IrohaInputController?
     /// いまの回の音声は、専用デバイスのマイクから届いているか（始まりと終わりは機器が決める）
     private var fromDevice = false
+    /// 専用デバイスから届き始めた音声のうち、録音を始めるのを待っている分（`deviceTapLimit`）。待っていなければ nil
+    private var devicePending: [Int16]?
     /// 録音中の 1 回ぶん（`VoiceSession`。macOS 26 以降でだけ作る）
     private var session: AnyObject?
     private var startTask: Task<Void, Error>?
@@ -167,6 +169,9 @@ final class VoiceInput {
     private static let switchSettleTime = 1.0
     /// 押していた時間がこれより短ければ捨てる
     private static let minimumHold = 0.35
+    /// 専用デバイスの音声がこの長さたまるまでは、録音を始めない。声のキーを素早く押して離すのはマウスのクリック
+    /// （iroha mic のファームウェアの `TAP_MS`。2026-12-27）で、そのたびに認識の準備をして小窓を出さないため
+    private static let deviceTapLimit = 0.25
     /// 押し続けていてもここで締める
     private static let maximumHold = 60.0
     private static let pollInterval = 0.03
@@ -184,11 +189,13 @@ final class VoiceInput {
         started = true
         syncGlobalMonitor()
         IrohaDevice.shared.sync()
+        IrohaVirtualMic.shared.sync()
         NotificationCenter.default.addObserver(
             forName: UserDefaults.didChangeNotification, object: nil, queue: .main
         ) { [weak self] _ in
             self?.syncGlobalMonitor()
             IrohaDevice.shared.sync()
+            IrohaVirtualMic.shared.sync()
         }
         // アクセシビリティの許可は設定を変えずに与えられるので、アプリが替わるたびにも確かめる
         NSWorkspace.shared.notificationCenter.addObserver(
@@ -256,17 +263,38 @@ final class VoiceInput {
             && IrohaDevice.shared.isConnected
     }
 
-    /// 専用デバイスから届いた音声。iroha が入力を受け持っていない・ほかの録音の途中なら使わずに捨てる
+    /// 専用デバイスから届いた音声。iroha が入力を受け持っていない・ほかの録音の途中・ほかのアプリが仮想マイク
+    /// （`IrohaVirtualMic`）で録音しているときは使わずに捨てる
     func deviceEvent(_ event: IrohaDeviceAudioStream.Event) {
         switch event {
         case .started:
             // 声を文字にするのは「こえ」モードの役目なので、OFF なら使わない（接続は専用デバイスの設定で決まる）
-            guard VoiceInputSettings.isEnabled, phase == .idle, let controller = activeController else { return }
-            startFromDevice(controller)
+            devicePending = VoiceInputSettings.isEnabled && phase == .idle && activeController != nil
+                && !IrohaVirtualMic.shared.isTaken ? [] : nil
         case .samples(let samples):
-            guard fromDevice, phase == .recording, #available(macOS 26.0, *) else { return }
+            guard #available(macOS 26.0, *) else { return }
+            // ほかのアプリが仮想マイクで録音している（声の途中で始めたときも）。その声は入力には使わない
+            if IrohaVirtualMic.shared.isTaken {
+                devicePending = nil
+                if fromDevice, phase == .recording { cancel() }
+                return
+            }
+            if let pending = devicePending {
+                let gathered = pending + samples
+                guard Double(gathered.count) >= Self.deviceTapLimit * Double(IrohaDeviceAudioPacket.sampleRate) else {
+                    devicePending = gathered
+                    return
+                }
+                devicePending = nil
+                guard phase == .idle, let controller = activeController else { return }
+                startFromDevice(controller)
+                (session as? VoiceSession)?.receive(samples: gathered)
+                return
+            }
+            guard fromDevice, phase == .recording else { return }
             (session as? VoiceSession)?.receive(samples: samples)
         case .ended(let duration, _):
+            devicePending = nil
             guard fromDevice, phase == .recording else { return }
             duration >= Self.minimumHold ? finish() : cancel()
         }

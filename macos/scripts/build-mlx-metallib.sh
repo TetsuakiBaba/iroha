@@ -29,15 +29,17 @@ if [ ! -d "$GEN" ]; then
   echo "error: mlx-swift の checkout がありません（先に swift build --product iroha-train を実行）: $GEN" >&2
   exit 1
 fi
-if ! xcrun -sdk macosx metal --version >/dev/null 2>&1; then
-  echo "error: Metal Toolchain がありません。xcodebuild -downloadComponent MetalToolchain を実行してください" >&2
-  exit 1
-fi
 
 # checkout（= mlx-swift のバージョン）より新しければ作り直さない
 if [ -f "$OUT" ] && [ -z "$(find "$GEN" -newer "$OUT" -name '*.metal' -o -newer "$OUT" -name '*.h' | head -1)" ]; then
   echo "==> mlx.metallib は最新: $OUT"
   exit 0
+fi
+
+# コンパイルするときだけ要る（Xcode を上げると消える。最新のものがあれば、無くてもインストールできる）
+if ! xcrun -sdk macosx metal --version >/dev/null 2>&1; then
+  echo "error: Metal Toolchain がありません。xcodebuild -downloadComponent MetalToolchain を実行してください" >&2
+  exit 1
 fi
 
 echo "==> Metal カーネルをコンパイル ($CONFIG)"
