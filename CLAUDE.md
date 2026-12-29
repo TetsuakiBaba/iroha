@@ -257,7 +257,7 @@ cd macos && swift build --build-system native && swift test --build-system nativ
     （Windows 版にもある）。2026-11-13 は parity.json が手元に無く、numpy で組んだ同じモデルとロジットを突き合わせた
     （iroha-typo-v2・v3 とも最大差 4×10⁻⁶）
 - 記号・顔文字・絵文字の候補（`SymbolCandidateTable` / `SymbolCandidateMerger`、`macos/Sources/IrohaCore/SymbolCandidates/`、
-  既定ON・切り替えは開発者モード・同期する。2026-10-16）は Mozc（BSD 3-Clause）の `src/data/` の 4 ファイルを
+  既定ON・同期する。2026-10-16。切り替えは 2026-12-29 に開発者モードから一般の設定に出した）は Mozc（BSD 3-Clause）の `src/data/` の 4 ファイルを
   `fetch-symbols.sh` がコミット固定で `vendor/mozc-data/` に取り、`make-bundle.sh` が `Contents/Resources/Symbols` へ
   LICENSE と一緒にコピーする（`dictionary_oss/` は第三者のデータなので使わない）。エンジンのデコレータ鎖には入れず、
   変換ルールと同じく文節の候補ウィンドウを開くときに合流させる: 絵文字は上から 7 番目（Mozc の `kDefaultInsertPos = 6`。
@@ -314,8 +314,8 @@ cd macos && swift build --build-system native && swift test --build-system nativ
     辞書ラティスへは LOUDS に書き出さず、同じたどり方ができる木をメモリに作り、本体の辞書と並べてたどる
     （`windows/iroha-core/src/lattice/term_index.cpp`。30 万語で約 1 秒。書き出しのキャッシュは持たない）。
     **カタログの形式・記録の JSON のキー・辞書ファイルの形を変えるときは、Windows 版（`iroha/term_dictionary.h`）も合わせる**
-- 自分の原稿に合わせる（`DocumentNotationSettings` / `DocumentNotationStore`、設定 > 辞書・学習の開発者モードの節、既定OFF・同期する。
-  表記・用語の 2 つの重みは開発者モード・既定 2。2026-11-07）は、`<データフォルダ>/documents/` の文書（PDF・Word・テキスト。HTML は main thread
+- 自分の原稿に合わせる（`DocumentNotationSettings` / `DocumentNotationStore`、設定 > 辞書・学習、既定OFF・同期する。2026-12-29 に
+  開発者モードから一般の設定に出した。表記・用語の 2 つの重みは開発者モード・既定 2。2026-11-07）は、`<データフォルダ>/documents/` の文書（PDF・Word・テキスト。HTML は main thread
   でしか読めないので対象外）から読みごとの表記の回数（IrohaCore の `NotationPreference`）を数え、モデルの採点に
   「重み × Σ log((その表記の回数 + 1) / (表記の違いで最も多い表記の回数 + 1))」を足す（`NotationPreferenceEngine`。
   `LatticeRescoringEngine` の下、モデルの直上に置くので、第一候補は表記を替えた文と合わせて採点し直し、候補ウィンドウは
@@ -348,7 +348,8 @@ cd macos && swift build --build-system native && swift test --build-system nativ
   候補生成源として合流させる（第一候補の直後に挿入。ライブ変換には影響しない）。
   出力は `{{date:…}}` 等のテンプレートで毎回展開されるため、ルール由来の候補を確定しても
   学習には記録しない（`BunsetsuSegment.unlearnableCandidates` で識別）
-- 区切り記号で囲んだ英字入力（`DelimitedAlphabetSettings`、開発者モードの項目・既定OFF・同期しない。2026-10-04）は、
+- 区切り記号で囲んだ英字入力（`DelimitedAlphabetSettings`、設定 > 入力、一般ユーザ向け・既定OFF・同期しない。2026-10-04、2026-12-29 に
+  開発者モードから出した。Windows版の設定画面では開発者モードの項目のまま）は、
   かな入力のまま開始の記号（既定「_」）から終わりの記号（既定「_」）までを打ったとおりの英字にする（「kyouha_iPhone_wo」）。
   記号はどちらも設定で変えられる（英字・数字以外の ASCII 記号 1 文字。使えない値なら既定）。中身は Shift+英字の
   `alphabetRun` と同じで、`alphabetRunDelimited` が真の間は Shift を離しても続く（表示は英字の前に開始の記号）。
@@ -434,8 +435,8 @@ cd macos && swift build --build-system native && swift test --build-system nativ
     入れ先が外れても録音を捨てず、次に受け持ったコントローラを入れ先にする（捨てると最初の 1 回が入らなかった）。
     受け持つコントローラが現れなければ認識結果を小窓に出すだけ（貼り付けはしない）
   ・いろはの専用デバイス（試作の iroha mic（マイクとボタン）と iroha key（キーボード）。記録・ファームウェア・基板・ケースは
-    `iroha_device/`）のマイクも使える（設定 > 入力 > 専用デバイス「専用デバイスを使う」、`IrohaDeviceSettings`、開発者モードの節・既定OFF・
-    同期しない。2026-12-18）。接続はこの設定だけで決まり、届いた声を文字にするのは「こえ」モードが ON のときだけ（「こえ」モードの節には置かない。
+    `iroha_device/`）のマイクも使える（設定 > 入力 > 専用デバイス「専用デバイスを使う」、`IrohaDeviceSettings`、一般ユーザ向け・既定OFF・
+    同期しない。2026-12-18、2026-12-29 に開発者モードから出した）。接続はこの設定だけで決まり、届いた声を文字にするのは「こえ」モードが ON のときだけ（「こえ」モードの節には置かない。
     iroha key の設定もこの節に足す）。**2 つはファームウェア・通知・命令の並びが同じ**で、違うのは機器の名前と、機器の情報（…952f）が返す種類だけ
     （ビルドの設定で決める）。いろはは種類を表示に使うだけで扱いは変えない。同時に使うことは考えていない（先につながった 1 台）。
     機器は声のキーを押している間だけ録音し、独自の GATT サービスで 20ms ごとの IMA ADPCM を送ってくる。`IrohaDevice` が受け、IrohaCore の
@@ -448,13 +449,13 @@ cd macos && swift build --build-system native && swift test --build-system nativ
     iroha mic の Enter のキーを押したまま動かしたときのスクロールも同じ通知で届き、`IrohaDeviceScroller` がピクセル単位のイベントにして出す
     （要アクセシビリティ。出せなければ機器が HID の目盛りで回す。量と慣性の計算は IrohaCore の `IrohaDeviceScroll`。2026-12-27）
   ・専用デバイスの声は、いろはの仮想マイク「iroha mic」でほかのアプリにも流せる（`IrohaVirtualMic`、設定 > 入力 > 専用デバイス
-    「ほかのアプリのマイクとしても使う」、開発者モードの節・既定OFF・同期しない。2026-12-28）。中身はオーディオ用プラグイン
+    「ほかのアプリのマイクとしても使う」、既定OFF・同期しない。2026-12-28）。中身はオーディオ用プラグイン
     `macos/driver/IrohaMic/`（AudioServerPlugIn、C）で、設定画面から /Library/Audio/Plug-Ins/HAL に入れる（管理者のパスワードと
     coreaudiod の再起動が要る）。プラグインを直したら `./macos/scripts/build-mic-driver.sh --test` を通し、Info.plist の
     `CFBundleVersion` を上げる（設定画面が「更新」を出す）。いろははオーディオの仕組み（Core Audio）に main thread で問い合わせない。
     どれかのアプリがそのマイクで録音している間は、声を「こえ」モードには入れない。
     設定を OFF にしても自動では消さない（管理者のパスワードと音の途切れがあるので、OFF にしたときに尋ねる）。**入っている間は、
-    専用デバイスの設定や開発者モードが OFF でも「取り除く…」を設定画面に出す**。iroha のアンインストールでは、アプリを消す前に取り除く
+    専用デバイスの設定が OFF でも「取り除く…」を設定画面に出す**。iroha のアンインストールでは、アプリを消す前に取り除く
   ・`SpeechTranscriber` の途中結果は `.fastResults` を付けないと発話中に届かない（`.volatileResults` だけでは入力を締めた
     あとにまとめて届く。2026-11-10、`iroha-cli voice --stream` で再現）
   ・`SpeechTranscriber` は英字・数字の前に空白を入れ、句点・疑問符は文が終わったと見たときだけ付ける。

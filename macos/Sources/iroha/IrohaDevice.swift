@@ -3,7 +3,7 @@ import CoreBluetooth
 import Foundation
 import IrohaCore
 
-/// 専用デバイスを使うか（設定 > 入力 > 専用デバイス。開発者モードの節・既定OFF・同期しない（ペアリングは Mac ごと）。2026-12-18）。
+/// 専用デバイスを使うか（設定 > 入力 > 専用デバイス。既定OFF・同期しない（ペアリングは Mac ごと）。2026-12-18）。
 /// 接続はこの設定だけで決まる。届いた声を文字にするのは「こえ」モード（`VoiceInputSettings.isEnabled`）が ON のときだけ
 enum IrohaDeviceSettings {
     static let enabledKey = "irohaDeviceEnabled"

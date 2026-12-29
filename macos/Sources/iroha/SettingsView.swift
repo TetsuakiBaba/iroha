@@ -244,12 +244,9 @@ private struct InputSettingsTab: View {
             // 「こえ」モードは一般ユーザ向け（2026-11-11 に開発者モードから出した。既定 OFF のまま）
             VoiceInputSection()
 
-            if developerMode {
-                IrohaDeviceSection()
-                DelimitedAlphabetSection()
-            } else if virtualMic.installation != .none {
-                InstalledVirtualMicSection()
-            }
+            // 専用デバイスと区切り記号の英字は一般ユーザ向け（2026-12-29 に開発者モードから出した。既定 OFF のまま）
+            IrohaDeviceSection()
+            DelimitedAlphabetSection()
 
             // 加速度センサを利用するとき（設定 > 情報 > 開発者向け）だけ出す
             if developerMode && accelerometer && KeystrokeAccelerometer.isSensorPresent {
@@ -349,7 +346,7 @@ private struct AIFixSection: View {
     }
 }
 
-/// 区切り記号で囲んで英字を入力する（開発者モードの項目）。開始・終わりの記号は1文字の記号から選べる
+/// 区切り記号で囲んで英字を入力する。開始・終わりの記号は1文字の記号から選べる
 /// タップ入力（`TapInput`）。⌘ を押しながら本体をダブルタップしたときに送るキーショートカットを決める
 private struct TapInputSection: View {
     @AppStorage(TapInputSettings.enabledKey) private var enabled = false
@@ -429,7 +426,7 @@ private struct TapInputSection: View {
     }
 }
 
-/// いろはの専用デバイス（`IrohaDevice`。試作の iroha mic・iroha key。開発者モードの節。2026-12-18）
+/// いろはの専用デバイス（`IrohaDevice`。試作の iroha mic・iroha key。2026-12-18、2026-12-29 に開発者モードから出した）
 private struct IrohaDeviceSection: View {
     @AppStorage(IrohaDeviceSettings.enabledKey) private var enabled = false
     @AppStorage(VoiceInputSettings.enabledKey) private var voiceEnabled = false
@@ -515,7 +512,7 @@ private struct IrohaDeviceSection: View {
         } header: {
             HelpSectionHeader(
                 title: "専用デバイス",
-                help: "試作中のirohaの専用デバイス（iroha mic・iroha key）の設定です。", developer: true)
+                help: "試作中のirohaの専用デバイス（iroha mic・iroha key）の設定です。")
         }
     }
 
@@ -581,24 +578,6 @@ private struct VirtualMicRow: View {
 
     static let removalNote = "ほかのアプリのマイクの一覧から「iroha mic」が消えます。管理者のパスワードが要ります。"
         + "鳴っている音・通話・録音が一度途切れます。"
-}
-
-/// 開発者モードが OFF でも、仮想マイクが入っている間だけ出す（取り除く場所が見えなくならないように。2026-12-28）
-private struct InstalledVirtualMicSection: View {
-    @AppStorage(IrohaDeviceSettings.enabledKey) private var deviceEnabled = false
-    @AppStorage(IrohaVirtualMicSettings.enabledKey) private var virtualMicEnabled = false
-
-    var body: some View {
-        Section {
-            VirtualMicRow(isActive: deviceEnabled && virtualMicEnabled)
-        } header: {
-            HelpSectionHeader(
-                title: "仮想マイク",
-                help: "irohaの専用デバイスの声を、ほかのアプリのマイクとしても使うために、このMacに入れたものです。"
-                    + "専用デバイスの設定は、設定 > 情報 の開発者モードをONにすると、このタブに出ます。"
-                    + "使わないときは取り除けます。取り除いても、irohaの日本語入力や「こえ」モードは変わりません。")
-        }
-    }
 }
 
 /// 「こえ」モード（`VoiceInput`）。キーを押している間だけ録音し、認識結果を読みに戻して未確定文字列に入れる
@@ -844,7 +823,7 @@ private struct DelimitedAlphabetSection: View {
             symbolField(title: "開始の記号", text: $start)
             symbolField(title: "終わりの記号", text: $end)
         } header: {
-            HelpSectionHeader(title: "区切り記号で英字を入力", developer: true)
+            Text("区切り記号で英字を入力")
         }
     }
 
@@ -1094,9 +1073,10 @@ private struct TypoThresholdRow: View {
 // MARK: - 辞書・学習
 
 /// 自分の原稿に合わせる（`DocumentNotationSettings`）
-/// 開発者モードの節（2026-11-07 に一般ユーザの画面から移した）
+/// 一般ユーザ向けの節（2026-12-29 に開発者モードから出した）。2 つの重みだけは開発者モードの項目
 private struct DocumentNotationSection: View {
     let privateMode: Bool
+    let developerMode: Bool
     @AppStorage(DocumentNotationSettings.enabledKey) private var enabled = false
     @AppStorage(DocumentNotationSettings.weightKey) private var weight = DocumentNotationSettings.defaultWeight
     @AppStorage(DocumentNotationSettings.topicWeightKey) private var topicWeight = DocumentNotationSettings.defaultTopicWeight
@@ -1166,33 +1146,37 @@ private struct DocumentNotationSection: View {
                         .font(.caption).foregroundStyle(.orange)
                 }
             }
-            LabeledContent {
-                HStack {
-                    Slider(value: $weight, in: 0...4, step: 0.5).frame(width: 180)
-                    Text(String(format: "%.1f", weight)).monospacedDigit().frame(width: 32)
+            if developerMode {
+                LabeledContent {
+                    HStack {
+                        Slider(value: $weight, in: 0...4, step: 0.5).frame(width: 180)
+                        Text(String(format: "%.1f", weight)).monospacedDigit().frame(width: 32)
+                    }
+                } label: {
+                    HelpLabel(
+                        title: "表記に合わせる強さ",
+                        help: "変換モデルの点数に、原稿の書き方から見た点数をどれだけの重みで足すかです（既定 2.0、0 で使わない）。"
+                            + "大きいほど原稿の表記に寄りますが、別の語への書き換えも起きやすくなります"
+                            + "（論文12本で測ったとき、4.0 では「おすすめ」が「お進め」になりました）。",
+                        developer: true)
                 }
-            } label: {
-                HelpLabel(
-                    title: "表記に合わせる強さ",
-                    help: "変換モデルの点数に、原稿の書き方から見た点数をどれだけの重みで足すかです（既定 2.0、0 で使わない）。"
-                        + "大きいほど原稿の表記に寄りますが、別の語への書き換えも起きやすくなります"
-                        + "（論文12本で測ったとき、4.0 では「おすすめ」が「お進め」になりました）。")
-            }
-            LabeledContent {
-                HStack {
-                    Slider(value: $topicWeight, in: 0...4, step: 0.5).frame(width: 180)
-                    Text(String(format: "%.1f", topicWeight)).monospacedDigit().frame(width: 32)
+                LabeledContent {
+                    HStack {
+                        Slider(value: $topicWeight, in: 0...4, step: 0.5).frame(width: 180)
+                        Text(String(format: "%.1f", topicWeight)).monospacedDigit().frame(width: 32)
+                    }
+                } label: {
+                    HelpLabel(
+                        title: "用語に合わせる強さ",
+                        help: "話題が近い文書の語の使い方から見た点数を、話題の近さ（0〜1）とこの重みをかけて足します"
+                            + "（既定 2.0、0 で使わない）。論文12本で測ったとき、2.0 では同じ原稿の続きの文で正解が 231 から 237 に増え、"
+                            + "関係のない文はほぼ変わりませんでした。4.0 では 241 に増えますが、"
+                            + "ほかの研究報告の文で「期間」が「機関」になるような書き換えが出ました。",
+                        developer: true)
                 }
-            } label: {
-                HelpLabel(
-                    title: "用語に合わせる強さ",
-                    help: "話題が近い文書の語の使い方から見た点数を、話題の近さ（0〜1）とこの重みをかけて足します"
-                        + "（既定 2.0、0 で使わない）。論文12本で測ったとき、2.0 では同じ原稿の続きの文で正解が 231 から 237 に増え、"
-                        + "関係のない文はほぼ変わりませんでした。4.0 では 241 に増えますが、"
-                        + "ほかの研究報告の文で「期間」が「機関」になるような書き換えが出ました。")
             }
         } header: {
-            HelpSectionHeader(title: "自分の原稿に合わせる", developer: true)
+            Text("自分の原稿に合わせる")
         }
         .onChange(of: enabled) { _, isOn in
             if isOn { DocumentNotationStore.shared.reloadIfNeeded() }
@@ -1442,9 +1426,7 @@ private struct DictionarySettingsTab: View {
 
             TermDictionarySection()
 
-            if developerMode {
-                DocumentNotationSection(privateMode: privateMode)
-            }
+            DocumentNotationSection(privateMode: privateMode, developerMode: developerMode)
 
             Section {
                 LabeledContent("登録ルール") {
@@ -1462,20 +1444,18 @@ private struct DictionarySettingsTab: View {
                         + "（例:「きょう」→ 2026/09/06）。")
             }
 
-            if developerMode {
-                Section {
-                    HelpToggle(
-                        title: "記号・顔文字・絵文字を候補に出す", isOn: $symbolCandidates,
-                        help: "文節の読みに合う記号・顔文字・絵文字を候補ウィンドウに加えます"
-                            + "（「やじるし」→ →、「にこにこ」→ (^^)、「わらい」→ 😂）。"
-                            + "絵文字は上から7番目に、顔文字と記号は辞書の候補の後ろに並べます。"
-                            + "「えもじ」ですべての絵文字、「かおもじ」ですべての顔文字を出します。"
-                            + "データはGoogle日本語入力のオープンソース版Mozcのものです。"
-                            + "このMacで描けない新しい絵文字は出しません。"
-                            + "ライブ変換には使わず、選んで確定しても学習しません。")
-                } header: {
-                    HelpSectionHeader(title: "記号・顔文字・絵文字", developer: true)
-                }
+            Section {
+                HelpToggle(
+                    title: "記号・顔文字・絵文字を候補に出す", isOn: $symbolCandidates,
+                    help: "文節の読みに合う記号・顔文字・絵文字を候補ウィンドウに加えます"
+                        + "（「やじるし」→ →、「にこにこ」→ (^^)、「わらい」→ 😂）。"
+                        + "絵文字は上から7番目に、顔文字と記号は辞書の候補の後ろに並べます。"
+                        + "「えもじ」ですべての絵文字、「かおもじ」ですべての顔文字を出します。"
+                        + "データはGoogle日本語入力のオープンソース版Mozcのものです。"
+                        + "このMacで描けない新しい絵文字は出しません。"
+                        + "ライブ変換には使わず、選んで確定しても学習しません。")
+            } header: {
+                Text("記号・顔文字・絵文字")
             }
 
             Section("変換の学習") {
@@ -3054,8 +3034,8 @@ private struct AboutSettingsTab: View {
                     title: "開発者モード", isOn: $developerMode,
                     help: "ONにすると、細かな調整や開発者向けの項目を設定画面に表示します"
                         + "（入力: アプリの文章を文脈に使う・打ち間違いの訂正の訂正モデル／休止時間／最低文字数／確信の強さ・"
-                        + "区切り記号で英字を入力・タップ入力（加速度センサを利用するとき）・AIで直す・「こえ」モードの認識結果を記録する・専用デバイス、"
-                        + "辞書・学習: 自分の原稿に合わせる・記号・顔文字・絵文字を候補に出す、"
+                        + "タップ入力（加速度センサを利用するとき）・AIで直す・「こえ」モードの認識結果を記録する、"
+                        + "辞書・学習: 自分の原稿に合わせる強さ（表記・用語）、"
                         + "選択テキスト: 除外するアプリ、モデル: 推論エンジン・モデルファイルの指定・irohaを再起動・"
                         + "自分の入力で追加学習・変換のベンチマーク、情報: 推論の時間の表示・加速度センサを利用する）。"
                         + "開発者モードの項目には、項目名の右に紫色の「開発者」の印を付けています。"

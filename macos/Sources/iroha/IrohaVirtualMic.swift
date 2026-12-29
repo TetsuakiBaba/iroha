@@ -3,7 +3,7 @@ import CoreAudio
 import Foundation
 import IrohaCore
 
-/// 専用デバイスの声を、いろは以外のアプリのマイクとしても使うか（設定 > 入力 > 専用デバイス。開発者モードの節・既定OFF・
+/// 専用デバイスの声を、いろは以外のアプリのマイクとしても使うか（設定 > 入力 > 専用デバイス。既定OFF・
 /// 同期しない（仮想マイクは Mac ごとに入れる）。2026-12-28）
 enum IrohaVirtualMicSettings {
     static let enabledKey = "irohaDeviceVirtualMic"
