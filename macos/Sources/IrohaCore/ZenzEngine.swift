@@ -367,7 +367,15 @@ public actor ZenzEngine: ConversionEngine, CandidateScorer {
         return ReadingConstraint(reading: reading, restrictLatinToReading: restrictLatinToReading)
     }
 
+    /// 計測用: `IROHA_ZENZ_PROMPT=v2` で zenz-v2 / v2.5 のプロンプトの並び（読みのあとに左文脈。azooKey の
+    /// `ZenzContext` の `.v2`）にする。他者のモデルを測るときだけ使う（experiments/ime-compare/）
+    private static let usesV2PromptOrder = ProcessInfo.processInfo.environment["IROHA_ZENZ_PROMPT"] == "v2"
+
     public static func buildPrompt(reading: String, leftContext: String, maxContextLength: Int) -> String {
+        if usesV2PromptOrder {
+            let context = leftContext.isEmpty ? "" : "\u{EE02}" + String(leftContext.suffix(maxContextLength))
+            return "\u{EE00}" + hiraganaToKatakana(reading) + context + "\u{EE01}"
+        }
         var prompt = ""
         if !leftContext.isEmpty {
             prompt += "\u{EE02}" + String(leftContext.suffix(maxContextLength))
