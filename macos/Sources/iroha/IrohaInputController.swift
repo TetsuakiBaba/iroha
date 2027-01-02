@@ -2101,7 +2101,7 @@ final class IrohaInputController: IMKInputController {
         // 予測の候補と同じ小窓に出すので、候補は引っ込める（訂正の小窓が閉じたら出し直す）
         cancelPrediction()
         guard let feedback = TypoCorrectionFeedback.make(from: correction),
-              let rect = caretRect(client: client, markedTextLength: currentDisplay.utf16.count)
+              let rect = caretRect(client: client, markedTextLength: currentDisplay.utf16.count), typoUndoAvailable
         else { return }
         let text = Self.attributedTypoFeedback(feedback)
         typoFeedback = text
@@ -2579,12 +2579,15 @@ final class IrohaInputController: IMKInputController {
     /// 候補ウィンドウを今の文節の先頭の下に開く。選んでいるのは先頭（今の表示）
     private func showPanel(with candidates: [String]) {
         guard !candidates.isEmpty else { return }
+        let segmentStart = segments[..<min(currentSegmentIndex, segments.count)]
+            .reduce(0) { $0 + $1.result.utf16.count }
+        // 位置を聞いている間に次のキーが来ていたら開かない（文節の状態が変わっている）
+        let keyTime = lastKeyEventTime
+        let anchor = client().flatMap { caretRect(client: $0, markedTextLength: segmentStart) }
+        guard mode == .segmenting, keyTime == lastKeyEventTime else { return }
         panelCandidates = candidates
         let grid = CandidateGrid(count: candidates.count)
         panelGrid = grid
-        let segmentStart = segments[..<min(currentSegmentIndex, segments.count)]
-            .reduce(0) { $0 + $1.result.utf16.count }
-        let anchor = client().flatMap { caretRect(client: $0, markedTextLength: segmentStart) }
         // 専門辞書の語を含む候補には、辞書の名前の印を付ける
         let lookup = TermDictionaryStore.shared.lookup
         let reading = currentSegmentIndex < segments.count ? segments[currentSegmentIndex].reading : ""
@@ -2693,8 +2696,8 @@ final class IrohaInputController: IMKInputController {
         )
         // 訂正の小窓を出している間にライブ変換の結果が届くと、未確定文字列の長さが変わって
         // カーソルが動く。内容はそのままに位置だけ追う（作り直すとちらつく）
-        if let typoFeedback,
-           let rect = caretRect(client: client, markedTextLength: display.utf16.count) {
+        if typoFeedback != nil,
+           let rect = caretRect(client: client, markedTextLength: display.utf16.count), let typoFeedback {
             CaretPanel.shared.show(typoFeedback, hint: Self.typoFeedbackHint, near: rect)
         }
         developerOverlayMarkedLength = display.utf16.count
@@ -2848,7 +2851,9 @@ final class IrohaInputController: IMKInputController {
 
     private func offerAIFix(reading: String, context: String, shown: String, client: IMKTextInput) {
         // カーソル位置を教えてくれないアプリでは窓を出さない
-        guard let rect = caretRect(client: client, markedTextLength: currentDisplay.utf16.count) else { return }
+        let generation = aiFixGeneration
+        guard let rect = caretRect(client: client, markedTextLength: currentDisplay.utf16.count),
+              generation == aiFixGeneration else { return }
         aiFixOffer = (reading, context, shown)
         AIFixBadge.shared.showOffer(near: rect, shortcut: AIFixSettings.shortcut?.rawValue) { [weak self] in
             guard let self, let client = self.client() else { return }
@@ -3686,8 +3691,8 @@ final class IrohaInputController: IMKInputController {
     @discardableResult
     private func showPredictionPanel(client: IMKTextInput) -> Bool {
         // 句読点スタイルの知らせを出している間は同じ小窓を奪わない（数えるほどの時間しか出ていない）
-        guard let prediction, !noticeVisible,
-              let rect = caretRect(client: client, markedTextLength: fixedText.utf16.count) else { return false }
+        guard prediction != nil, !noticeVisible,
+              let rect = caretRect(client: client, markedTextLength: fixedText.utf16.count), let prediction else { return false }
         CaretPanel.shared.showCandidates(
             prediction.candidates.map(\.text), selected: prediction.selected, near: rect
         ) { [weak self] index in
@@ -3726,7 +3731,10 @@ final class IrohaInputController: IMKInputController {
     /// `attributes(forCharacterIndex:lineHeightRectangle:)` は「その位置にある文字」の矩形を返し、
     /// 末尾（文字数と同じインデックス）を渡すと先頭に丸めるアプリが多い。そこで末尾の文字（length-1）の
     /// 矩形を取り、その右端をカーソルの位置とする。未確定文字列が無い（確定後）ときと、
-    /// 末尾の文字の矩形が取れないときは先頭（=挿入位置）の矩形の左端。ゼロ矩形しか返さないアプリではnil
+    /// 末尾の文字の矩形が取れないときは先頭（=挿入位置）の矩形の左端。ゼロ矩形しか返さないアプリではnil。
+    ///
+    /// アプリの返事を待つ間に、次のキーが先に処理されることがある。窓を出すときは、出す理由がまだあるかを
+    /// 返事のあとに確かめる（そのキーが閉じた窓を出し直すと、閉じる人がいなくなって残り続ける）
     private func caretRect(client: IMKTextInput, markedTextLength: Int) -> NSRect? {
         if markedTextLength > 0 {
             var rect = NSRect.zero
